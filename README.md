@@ -12,4 +12,9 @@
 - [独立项目主页](https://a7t7o.github.io/quanyuanneigui/)
 - [GitHub 仓库](https://github.com/a7T7o/quanyuanneigui)
 
+## 最后一帧·岔路
+
+- [独立项目主页](https://a7t7o.github.io/chalu/)
+- [GitHub 仓库](https://github.com/a7T7o/chalu)
+
 本仓库不存放项目 PDF、工程源文件或可玩程序；请从各自项目入口查看对应内容。

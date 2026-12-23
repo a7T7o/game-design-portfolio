@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE } from '../data/site';
+import { canonical, href } from '../utils/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'home' | 'work' | 'archive' | 'resume' | '404';
+  motion?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  current,
+  motion = false,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title === SITE.title ? title : `${title}｜${SITE.name}`;
+const pathname = Astro.url.pathname.replace(/^\/game-design-portfolio/, '') || '/';
+const canonicalUrl = canonical(pathname);
+---
+
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F3F3EF" />
+    <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <SiteHeader current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    {motion && <script>import '../scripts/motion.js';</script>}
+  </body>
+</html>

@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<footer class="site-footer" id="contact" aria-labelledby="contact-title">
+  <div class="container footer-grid">
+    <div class="footer-intro">
+      <h2 id="contact-title">联系</h2>
+      <p>{SITE.availability}</p>
+      <p class="footer-role">游戏策划 · {SITE.name} · 2027 届</p>
+    </div>
+
+    <ul class="footer-contact">
+      <li>
+        <span class="fc-label">邮箱</span>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </li>
+      <li>
+        <span class="fc-label">{SITE.phoneLabel}</span>
+        <a href={`tel:${SITE.phone}`}>{SITE.phone}</a>
+        <button class="copy-btn" type="button" data-copy={SITE.phone} aria-label="复制电话号码" hidden>
+          <span class="copy-text">复制</span>
+        </button>
+      </li>
+      <li>
+        <span class="fc-label">GitHub</span>
+        <a href={SITE.github} target="_blank" rel="noopener">
+          <Icon name="github" size={17} /> {SITE.githubLabel}
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="container footer-base">
+    <span>© {SITE.year} {SITE.name} · 个人作品集</span>
+    <span class="footer-note">各项目源码与试玩包在各自仓库</span>
+    <a class="to-top" href="#top">回到顶部 <Icon name="arrow-up" size={14} /></a>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((btn) => {
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy ?? '';
+      const label = btn.querySelector('.copy-text');
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch {
+          ok = false;
+        }
+      }
+      if (ok && label) {
+        const original = label.textContent;
+        label.textContent = '已复制';
+        btn.classList.add('is-copied');
+        window.setTimeout(() => {
+          label.textContent = original;
+          btn.classList.remove('is-copied');
+        }, 1600);
+      }
+    });
+  });
+</script>

@@ -1,0 +1,89 @@
+---
+import Icon from './Icon.astro';
+import { NAV, SITE } from '../data/site';
+import { href } from '../utils/url';
+
+interface Props {
+  current?: 'home' | 'work' | 'archive' | 'resume' | '404';
+}
+
+const { current } = Astro.props;
+
+function isCurrent(key: string): boolean {
+  if (key === 'work') return current === 'work';
+  if (key === 'archive') return current === 'archive';
+  if (key === 'resume') return current === 'resume';
+  return false;
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={href('/')} aria-label={`${SITE.name} · 游戏策划作品集 · 首页`}>
+      <span class="brand-name">{SITE.name}</span>
+      <span class="brand-sub">游戏策划作品集</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="站内导航">
+      {
+        NAV.map((item) => (
+          <a
+            class="nav-link"
+            href={href(item.path)}
+            aria-current={isCurrent(item.key) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <details class="mobile-menu">
+      <summary aria-label="打开菜单">
+        <span class="menu-open"><Icon name="menu" size={20} /></span>
+        <span class="menu-close"><Icon name="x" size={20} /></span>
+      </summary>
+      <nav class="mobile-panel" aria-label="站内导航（手机）">
+        {
+          NAV.map((item) => (
+            <a
+              href={href(item.path)}
+              aria-current={isCurrent(item.key) ? 'page' : undefined}
+            >
+              <span>{item.label}</span>
+              <Icon name="arrow-up-right" size={18} />
+            </a>
+          ))
+        }
+        <div class="mobile-contact">
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={`tel:${SITE.phone}`}>{SITE.phone}</a>
+          <a href={SITE.github} target="_blank" rel="noopener">
+            <Icon name="github" size={16} /> GitHub
+          </a>
+        </div>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  if (menu) {
+    const summary = menu.querySelector('summary');
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary?.focus();
+      }
+    });
+    menu.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('a')) menu.open = false;
+    });
+    const mq = window.matchMedia('(min-width: 768px)');
+    mq.addEventListener('change', (event) => {
+      if (event.matches) menu.open = false;
+    });
+  }
+</script>

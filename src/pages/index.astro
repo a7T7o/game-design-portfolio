@@ -1,0 +1,265 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+import {
+  INTERNSHIP,
+  INTERNSHIP_BRIEFS,
+  SKILLS,
+  GAMES_BRIEF,
+  EDUCATION,
+} from '../data/resume';
+import { ARCHIVE_SUMMARY, ARCHIVE_TOTAL, ARCHIVE_TOTAL_PAGES } from '../data/archive';
+import { href } from '../utils/url';
+---
+
+<Base title={SITE.title} description={SITE.description} current="home" motion>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-id">
+        <p class="hero-status" data-hero-item>{SITE.status}</p>
+        <h1 id="hero-title" class="hero-name" data-hero-item>{SITE.name}</h1>
+        <p class="hero-role" data-hero-item>
+          <span class="hero-role-main">{SITE.role}</span>
+          <span class="hero-role-sep" aria-hidden="true">/</span>
+          <span class="hero-role-sub">{SITE.roleSub}</span>
+        </p>
+      </div>
+
+      <div class="hero-side">
+        <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
+        <div class="hero-actions" data-hero-item>
+          <a class="btn btn-primary" href="#work">看作品 <Icon name="arrow-down" size={18} /></a>
+          <a
+            class="btn btn-ghost"
+            href={href(SITE.resumePdf)}
+            download={SITE.resumeFileName}
+          >
+            下载简历 PDF <Icon name="download" size={17} />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container hero-index" id="work" aria-labelledby="work-entries-title">
+      <div class="hero-index-head">
+        <h2 id="work-entries-title" class="mini-label">四个项目</h2>
+        <span class="mini-note">按完成时间排序 · 点击进入详情</span>
+      </div>
+      <ol class="hero-cards">
+        {
+          PROJECTS.map((p) => (
+            <li data-hero-item>
+              <a class="hero-card" href={href(`/work/${p.slug}/`)} style={`--proj:${p.accent}`}>
+                <span class="hero-card-media">
+                  <img
+                    src={href(p.images[0].file)}
+                    alt={p.images[0].alt}
+                    width={p.images[0].width}
+                    height={p.images[0].height}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                  />
+                </span>
+                <span class="hero-card-body">
+                  <span class="hero-card-meta">
+                    <span>{p.index}</span>
+                    <span>{p.periodShort}</span>
+                  </span>
+                  <span class="hero-card-title">
+                    {p.name}
+                    <Icon name="arrow-up-right" size={18} />
+                  </span>
+                  <span class="hero-card-sub">{p.typeShort}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="band-dark" aria-labelledby="internship-h">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-kicker">01 / 实习经历</span>
+        <h2 id="internship-h">{INTERNSHIP.company} · {INTERNSHIP.role}</h2>
+        <span class="section-period">{INTERNSHIP.period}</span>
+      </div>
+
+      <div class="intern-grid">
+        <p class="intern-lead" data-reveal>{INTERNSHIP.overview}</p>
+        <ul class="intern-groups" data-reveal>
+          {
+            INTERNSHIP_BRIEFS.map((g) => (
+              <li>
+                <strong>{g.title}</strong>
+                <span>{g.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <a class="arrow-link" href={href('/resume/#internship')} data-reveal>
+        看完整经历 <Icon name="arrow-right" size={17} />
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="projects" aria-labelledby="projects-h">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-kicker">02 / 作品档案</span>
+        <h2 id="projects-h">四个项目</h2>
+        <p class="section-desc">
+          独立完成的设计与可玩 Demo。每个项目有独立仓库与项目页；这里保留设计要点与验证方式的摘要。
+        </p>
+      </div>
+
+      <div class="index-layout" data-preview-host data-preview="0">
+        <ol class="project-rows">
+          {
+            PROJECTS.map((p, i) => (
+              <li>
+                <a
+                  class="project-row"
+                  href={href(`/work/${p.slug}/`)}
+                  data-index={i}
+                  style={`--proj:${p.accent}`}
+                  aria-label={`${p.name}：${p.typeLine}`}
+                >
+                  <span class="row-num">{p.index}</span>
+                  <span class="row-main">
+                    <span class="row-title">{p.name}</span>
+                    <span class="row-type">{p.typeLine} · {p.period}</span>
+                  </span>
+                  <span class="row-tags">
+                    {p.tags.map((t) => (
+                      <span class="tag">{t}</span>
+                    ))}
+                  </span>
+                  <span class="row-thumb" aria-hidden="true">
+                    <img
+                      src={href(p.images[0].file)}
+                      alt=""
+                      width={p.images[0].width}
+                      height={p.images[0].height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="row-arrow"><Icon name="arrow-right" size={22} /></span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+
+        <aside class="project-preview" aria-hidden="true">
+          {
+            PROJECTS.map((p, i) => (
+              <figure class="preview-item" data-index={i}>
+                <img
+                  src={href(p.images[0].file)}
+                  alt=""
+                  width={p.images[0].width}
+                  height={p.images[0].height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{p.images[0].caption}</figcaption>
+              </figure>
+            ))
+          }
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight" aria-labelledby="archive-teaser-h">
+    <div class="container archive-teaser">
+      <div class="archive-stats" data-reveal>
+        <div><span class="stat-num">{ARCHIVE_TOTAL}</span><span class="stat-label">份 PDF</span></div>
+        <div><span class="stat-num">{ARCHIVE_TOTAL_PAGES}</span><span class="stat-label">页</span></div>
+        <div><span class="stat-num">14</span><span class="stat-label">份策划案</span></div>
+        <div><span class="stat-num">4</span><span class="stat-label">篇拆解案</span></div>
+      </div>
+      <div class="archive-teaser-body" data-reveal>
+        <span class="section-kicker">03 / 策划案与拆解</span>
+        <h2 id="archive-teaser-h">策划案与拆解案</h2>
+        <p>
+          {ARCHIVE_SUMMARY}
+          包含实习期间的系统设计文档，以及《荒野大镖客 2》《无畏契约》《云顶之弈 × 金铲铲之战》《星露谷物语》四篇游戏拆解。全部以 PDF 原件归档，可直接打开或下载。
+        </p>
+        <a class="btn btn-primary" href={href('/archive/')}>
+          打开归档 <Icon name="arrow-up-right" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="capabilities" aria-labelledby="cap-h">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-kicker">04 / 核心能力</span>
+        <h2 id="cap-h">核心能力</h2>
+      </div>
+      <ul class="cap-grid">
+        {
+          SKILLS.map((g) => (
+            <li data-reveal>
+              <h3>{g.title}</h3>
+              <p>{g.brief}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="section-more">
+        <a class="arrow-link" href={href('/resume/#skills')}>看完整能力描述 <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games" aria-labelledby="games-h">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-kicker">05 / 游戏经历</span>
+        <h2 id="games-h">游戏经历</h2>
+        <p class="section-desc">主机端、合作类、PC 端、移动端；完整时长、段位与消费记录见简历。</p>
+      </div>
+      <ul class="games-brief">
+        {
+          GAMES_BRIEF.map((g) => (
+            <li data-reveal>
+              <strong>{g.title}</strong>
+              <span>{g.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="section-more">
+        <a class="arrow-link" href={href('/resume/#games')}>看完整游戏经历 <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="education" aria-labelledby="edu-h">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="section-kicker">06 / 教育经历</span>
+        <h2 id="edu-h">教育经历</h2>
+      </div>
+      <div class="edu-row" data-reveal>
+        <span class="edu-main">{EDUCATION.school} <span>· {EDUCATION.major} · {EDUCATION.degree}</span></span>
+        <span class="edu-period">{EDUCATION.period}</span>
+      </div>
+      <div class="section-more">
+        <a class="arrow-link" href={href('/resume/#education')}>看课程与荣誉 <Icon name="arrow-right" size={17} /></a>
+      </div>
+    </div>
+  </section>
+</Base>

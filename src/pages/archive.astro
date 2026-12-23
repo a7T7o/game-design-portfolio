@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import {
+  ARCHIVE_GROUPS,
+  ARCHIVE_DISCLAIMER,
+  ARCHIVE_SUMMARY,
+  ARCHIVE_TOTAL,
+  ARCHIVE_TOTAL_PAGES,
+} from '../data/archive';
+import { href } from '../utils/url';
+---
+
+<Base
+  title="策划案与拆解案"
+  description="李京涛的 18 份策划案与游戏拆解案 PDF 归档：14 份策划案（4 个专题）与 4 篇游戏拆解，共 264 页。"
+  current="archive"
+>
+  <div class="container page-head">
+    <h1 class="page-title">策划案与拆解案</h1>
+    <p class="page-sub">{ARCHIVE_SUMMARY}</p>
+    <div class="page-stats">
+      <span><strong>{ARCHIVE_TOTAL}</strong> 份 PDF</span>
+      <span><strong>{ARCHIVE_TOTAL_PAGES}</strong> 页</span>
+      <span><strong>14</strong> 份策划案 · 4 个专题</span>
+      <span><strong>4</strong> 篇游戏拆解</span>
+    </div>
+    <p class="archive-declare">{ARCHIVE_DISCLAIMER}</p>
+    <nav class="archive-jump" aria-label="归档分组">
+      {ARCHIVE_GROUPS.map((g) => <a href={`#archive-${g.key}`}>{g.title}</a>)}
+    </nav>
+  </div>
+
+  <div class="container">
+    {
+      ARCHIVE_GROUPS.map((group) => (
+        <section class="archive-group" id={`archive-${group.key}`} aria-labelledby={`archive-h-${group.key}`}>
+          <div class="archive-group-head">
+            <h2 id={`archive-h-${group.key}`}>{group.title}</h2>
+            <span class="archive-group-count">
+              {group.sections.reduce((n, s) => n + s.items.length, 0)} 份
+            </span>
+          </div>
+          <p class="archive-group-note">{group.note}</p>
+
+          {group.sections.map((section) => (
+            <div class="archive-section">
+              <h3>{section.title}</h3>
+              <ol class="archive-list">
+                {section.items.map((item) => (
+                  <li class="archive-item">
+                    <span class="archive-no">{item.no}</span>
+                    <span class="archive-title">{item.title}</span>
+                    <span class="archive-pages">{item.pages} 页</span>
+                    <span class="archive-actions">
+                      <a
+                        class="archive-open"
+                        href={href(item.file)}
+                        target="_blank"
+                        rel="noopener"
+                        data-pdf={item.no}
+                        data-pages={item.pages}
+                      >
+                        打开 PDF <Icon name="arrow-up-right" size={14} />
+                      </a>
+                      <a class="archive-dl" href={href(item.file)} download data-download={item.no}>
+                        下载
+                      </a>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+
+    <div class="archive-foot">
+      <a class="arrow-link" href={href('/#work')}><Icon name="arrow-left" size={16} /> 返回作品</a>
+      <a class="arrow-link" href="#top">回到顶部 <Icon name="arrow-up" size={16} /></a>
+    </div>
+  </div>
+</Base>

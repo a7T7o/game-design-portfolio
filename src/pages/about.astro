@@ -18,14 +18,14 @@ import { href } from '../utils/url';
   motion
 >
   <div class="container page-head about-head">
-    <p class="kicker"><span class="kicker-num">(About)</span> {SITE.latin}</p>
-    <h1 class="page-title">关于<span class="dot">.</span></h1>
+    <p class="kicker"><span class="kicker-num">About</span> {SITE.latin}</p>
+    <h1 class="page-title">关于</h1>
     <div class="about-head-row">
       <p class="page-sub">
         计算机科学与技术专业在读。做过四个独立游戏项目，参与过 AI 原生 RPG 的 NPC 系统与界面设计，也写下 18 份设计文档与游戏拆解。这里记录经历、常用的工具和一些游戏经验。
       </p>
       <a class="btn btn-ghost btn-sm" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
-        履历 PDF（{SITE.resumeVersion}） <Icon name="download" size={15} />
+        履历 PDF <Icon name="download" size={15} />
       </a>
     </div>
   </div>
@@ -124,7 +124,7 @@ import { href } from '../utils/url';
             <dt>履历 PDF</dt>
             <dd>
               <a href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
-                下载 PDF（{SITE.resumeVersion}） <Icon name="download" size={15} />
+                下载 PDF <Icon name="download" size={15} />
               </a>
             </dd>
           </div>

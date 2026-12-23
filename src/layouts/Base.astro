@@ -37,7 +37,7 @@ const canonicalUrl = canonical(pathname);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="theme-color" content="#0a0b0d" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
@@ -65,7 +65,7 @@ const canonicalUrl = canonical(pathname);
     <SiteFooter />
     <div class="cursor" aria-hidden="true" data-cursor>
       <div class="cursor-dot"></div>
-      <div class="cursor-ring"><span></span></div>
+      <div class="cursor-ring"></div>
     </div>
     {motion && <script>import '../scripts/motion.js';</script>}
   </body>

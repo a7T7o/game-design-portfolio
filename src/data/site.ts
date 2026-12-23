@@ -12,9 +12,8 @@ export const SITE = {
   phoneLabel: '电话 / 微信',
   github: 'https://github.com/a7T7o',
   githubLabel: 'github.com/a7T7o',
-  resumePdf: 'files/resume/li-jingtao-game-design-resume-v12.pdf',
-  resumeFileName: '李京涛-个人履历-V12.pdf',
-  resumeVersion: 'V12',
+  resumePdf: 'files/resume/li-jingtao-resume.pdf',
+  resumeFileName: '李京涛-个人履历.pdf',
   year: 2026,
 } as const;
 

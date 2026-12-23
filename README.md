@@ -21,7 +21,7 @@
 
 ## 内容来源
 
-- 经历与教育：个人履历 V12，公开副本位于 `public/files/resume/li-jingtao-game-design-resume-v12.pdf`。
+- 经历与教育：个人履历，公开副本位于 `public/files/resume/li-jingtao-resume.pdf`。
 - 四个项目：内容取自履历 V12 的项目段落；各自的设计文档、源码与版本在独立仓库中维护：
   - https://github.com/a7T7o/xunshengzhe
   - https://github.com/a7T7o/quanyuanneigui
@@ -75,9 +75,9 @@ npm run preview
 
 ## 视觉与动效
 
-- 深色展厅式视觉：底色 `#0b0c0e`、正文暖白 `#f4f0e6`、强调色青柠 `#d7f25b`，令牌集中在 `src/styles/tokens.css`。
+- 低照度编辑式视觉：底色 `#0a0b0d`、正文暖白 `#f1efe9`、强调色青柠 `#c8ee58`，令牌集中在 `src/styles/tokens.css`。
 - 字体：中文标题用自托管的 Noto Serif SC 变量字体，正文与西文用 Space Grotesk（均为 `@fontsource-variable`）。
-- 动效（`src/scripts/motion.js`）：首页标题逐字入场、项目卡片与区块滚动渐入、作品封面视差与鼠标倾斜、桌面自定义光标、顶部滚动进度条；均可被 `prefers-reduced-motion: reduce` 关闭。
+- 动效（`src/scripts/motion.js`）：首页标题逐字入场、项目卡片与区块滚动渐入、作品封面轻微视差、桌面自定义光标（细点与圆环，悬停与按下有缩放反馈）、顶部滚动进度条；均可被 `prefers-reduced-motion: reduce` 关闭。
 - 渐进增强：`html.js-motion` 在 `<head>` 内同步设置并带 3 秒 watchdog；JS 未执行或出错时自动回退为全静态可见。开启减少动效或无 JS 时正文与全部内容完整可见。
 - 项目索引与卡片全部使用真实截图，图片为 `loading="lazy"` + 固定宽高，避免布局抖动。
 

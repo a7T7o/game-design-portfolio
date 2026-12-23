@@ -7,11 +7,11 @@ import { href } from '../utils/url';
 <footer class="site-footer" id="contact" aria-labelledby="contact-title">
   <div class="container">
     <div class="footer-top">
-      <p class="kicker"><span class="kicker-num">(05)</span> Contact</p>
+      <p class="kicker">Contact</p>
       <h2 id="contact-title" class="footer-title" data-reveal>聊聊游戏、设计，<br />或者别的。</h2>
       <a class="footer-mail" href={`mailto:${SITE.email}`}>
         {SITE.email}
-        <Icon name="arrow-up-right" size={30} />
+        <Icon name="arrow-up-right" size={22} />
       </a>
     </div>
 
@@ -27,7 +27,7 @@ import { href } from '../utils/url';
       <div class="fcol">
         <span class="fc-label">GitHub</span>
         <a href={SITE.github} target="_blank" rel="noopener">
-          <Icon name="github" size={17} /> {SITE.githubLabel}
+          <Icon name="github" size={16} /> {SITE.githubLabel}
         </a>
       </div>
 
@@ -44,11 +44,9 @@ import { href } from '../utils/url';
     <div class="footer-base">
       <span>© {SITE.year} {SITE.name} · 个人作品集</span>
       <span>Static site · Astro · GitHub Pages</span>
-      <a class="to-top" href="#top">回到顶部 <Icon name="arrow-up" size={14} /></a>
+      <a class="to-top" href="#top">回到顶部 <Icon name="arrow-up" size={13} /></a>
     </div>
   </div>
-
-  <div class="footer-ghost" aria-hidden="true">{SITE.name}</div>
 
   <script>
     document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((btn) => {

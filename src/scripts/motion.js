@@ -34,26 +34,26 @@ if (!reduce) {
     html.classList.add('js-motion');
 
     /* ---------- Hero entrance ---------- */
-    const chars = Array.from(document.querySelectorAll('.hero-name .char'));
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     const heroItems = Array.from(document.querySelectorAll('[data-hero-item]'));
     if (heroItems.length) {
-      tl.to(heroItems, { opacity: 1, y: 0, duration: 0.72, stagger: 0.07 }, 0);
+      tl.to(heroItems, { opacity: 1, y: 0, duration: 0.65, stagger: 0.07 }, 0);
     }
+    const chars = Array.from(document.querySelectorAll('.hero-name .char'));
     if (chars.length) {
       gsap.fromTo(
         chars,
-        { yPercent: 110, rotation: 2, opacity: 0 },
-        { yPercent: 0, rotation: 0, opacity: 1, duration: 0.95, stagger: 0.09, delay: 0.08, ease: 'power3.out' },
+        { yPercent: 108, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.06, delay: 0.05, ease: 'power3.out' },
       );
     }
     const heroCards = Array.from(document.querySelectorAll('[data-hero-card]'));
     if (heroCards.length) {
       tl.fromTo(
         heroCards,
-        { y: 36, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.85, stagger: 0.08, clearProps: 'transform,opacity' },
-        0.42,
+        { y: 22, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.72, stagger: 0.07, clearProps: 'transform,opacity' },
+        0.28,
       );
     }
 
@@ -78,16 +78,16 @@ if (!reduce) {
       }
     }
 
-    /* ---------- Work cover parallax ---------- */
+    /* ---------- Work cover parallax (subtle) ---------- */
     const cover = document.querySelector('.work-cover');
     const coverImg = cover ? cover.querySelector('img') : null;
     if (cover && coverImg) {
       gsap.fromTo(
         coverImg,
-        { yPercent: -4, scale: 1.07 },
+        { yPercent: -3, scale: 1.06 },
         {
-          yPercent: 4,
-          scale: 1.07,
+          yPercent: 3,
+          scale: 1.06,
           ease: 'none',
           scrollTrigger: {
             trigger: cover,
@@ -99,57 +99,47 @@ if (!reduce) {
       );
     }
 
-    /* ---------- Pointer tilt on selected work covers ---------- */
-    if (finePointer) {
-      document.querySelectorAll('[data-tilt]').forEach((el) => {
-        el.style.transformPerspective = '900px';
-        const qx = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3.out' });
-        const qy = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3.out' });
-        el.addEventListener('pointermove', (event) => {
-          const r = el.getBoundingClientRect();
-          const px = (event.clientX - r.left) / r.width - 0.5;
-          const py = (event.clientY - r.top) / r.height - 0.5;
-          qx(px * 4);
-          qy(py * -4);
-        });
-        el.addEventListener('pointerleave', () => {
-          qx(0);
-          qy(0);
-        });
-      });
-    }
-
     window.__motionReady = true;
   } catch (error) {
     html.classList.remove('js-motion');
     console.warn('[motion] disabled:', error);
   }
-} else if (progress) {
-  /* 减少动效时进度条只做静态提示 */
-  progress.style.display = 'none';
+} else {
+  if (progress) progress.style.display = 'none';
 }
 
-/* ---------- Custom cursor (fine pointer, no reduced motion) ---------- */
+/* ---------- Custom cursor: dot + trailing ring, no labels ---------- */
 const cursor = document.querySelector('[data-cursor]');
 if (cursor && finePointer && !reduce) {
   const dot = cursor.querySelector('.cursor-dot');
   const ring = cursor.querySelector('.cursor-ring');
-  const label = cursor.querySelector('.cursor-ring span');
-  if (dot && ring && label) {
+  if (dot && ring) {
     html.classList.add('has-cursor');
-    const dx = gsap.quickTo(dot, 'x', { duration: 0.1, ease: 'power2.out' });
-    const dy = gsap.quickTo(dot, 'y', { duration: 0.1, ease: 'power2.out' });
-    const rx = gsap.quickTo(ring, 'x', { duration: 0.42, ease: 'power3.out' });
-    const ry = gsap.quickTo(ring, 'y', { duration: 0.42, ease: 'power3.out' });
+
+    const dx = gsap.quickTo(dot, 'x', { duration: 0.06, ease: 'power2.out' });
+    const dy = gsap.quickTo(dot, 'y', { duration: 0.06, ease: 'power2.out' });
+    const rx = gsap.quickTo(ring, 'x', { duration: 0.36, ease: 'power3.out' });
+    const ry = gsap.quickTo(ring, 'y', { duration: 0.36, ease: 'power3.out' });
 
     let shown = false;
+    let hovered = false;
+    let pressed = false;
+
+    const syncScale = () => {
+      const ringScale = pressed ? (hovered ? 1.25 : 0.84) : hovered ? 1.42 : 1;
+      const dotScale = pressed ? 0.7 : hovered ? 0.58 : 1;
+      gsap.to(ring, { scale: ringScale, duration: 0.3, ease: 'power3.out', overwrite: 'auto' });
+      gsap.to(dot, { scale: dotScale, duration: 0.3, ease: 'power3.out', overwrite: 'auto' });
+    };
+
     window.addEventListener(
       'pointermove',
       (event) => {
         if (event.pointerType === 'touch') return;
         if (!shown) {
           shown = true;
-          gsap.to(cursor, { opacity: 1, duration: 0.2 });
+          cursor.classList.add('is-on');
+          gsap.to(cursor, { opacity: 1, duration: 0.18 });
         }
         dx(event.clientX);
         dy(event.clientY);
@@ -161,19 +151,33 @@ if (cursor && finePointer && !reduce) {
 
     document.addEventListener('pointerover', (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      const labelHost = target ? target.closest('[data-cursor-label]') : null;
-      const link = target ? target.closest('a, button, summary') : null;
-      if (labelHost) {
-        label.textContent = labelHost.dataset.cursorLabel || '';
-        cursor.classList.add('is-label');
-        cursor.classList.remove('is-link');
-      } else if (link) {
-        cursor.classList.add('is-link');
-        cursor.classList.remove('is-label');
-      } else {
-        cursor.classList.remove('is-link', 'is-label');
+      const next = Boolean(target && target.closest('a, button, summary, [data-cursor]'));
+      if (next !== hovered) {
+        hovered = next;
+        cursor.classList.toggle('is-hover', hovered);
+        syncScale();
       }
     });
+
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'touch') return;
+        pressed = true;
+        syncScale();
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      'pointerup',
+      () => {
+        if (!pressed) return;
+        pressed = false;
+        syncScale();
+      },
+      { passive: true },
+    );
 
     document.addEventListener('mouseleave', () => {
       gsap.to(cursor, { opacity: 0, duration: 0.2 });

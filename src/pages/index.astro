@@ -34,7 +34,12 @@ const analysisPages = analysisGroup.sections.reduce(
   0,
 );
 
-const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World Building', 'UI Motion'];
+const FOCUS = [
+  { no: '01', name: '游戏设计', desc: '规则、系统与玩法循环' },
+  { no: '02', name: '交互与界面', desc: '场景交互、流程与面板' },
+  { no: '03', name: 'AI NPC', desc: '记忆、日程与行为' },
+  { no: '04', name: '引擎与原型', desc: 'UE5 / Unity / 可玩验证' },
+];
 ---
 
 <Base title={SITE.title} description={SITE.description} current="home" motion>
@@ -43,11 +48,7 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
 
     <div class="container hero-top">
       <div class="hero-id">
-        <div class="hero-eyebrow" data-hero-item>
-          <span class="dot" aria-hidden="true"></span>
-          <b>个人作品集</b>
-          <span>2026</span>
-        </div>
+        <p class="hero-eyebrow" data-hero-item>Personal Portfolio <span>·</span> 2026</p>
         <h1 id="hero-title" class="hero-name" aria-label={SITE.name}>
           <span class="hero-name-cn" aria-hidden="true">
             {SITE.name.split('').map((ch, i) => <span class="char" style={`--i:${i}`}>{ch}</span>)}
@@ -55,7 +56,7 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
           <span class="hero-name-en" aria-hidden="true">{SITE.latin}</span>
         </h1>
         <p class="hero-role" data-hero-item>
-          <Icon name="asterisk" size={22} class="star" />
+          <span class="role-dot" aria-hidden="true"></span>
           <span>{SITE.role}</span>
         </p>
       </div>
@@ -63,29 +64,25 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
       <div class="hero-side">
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
         <div class="hero-actions" data-hero-item>
-          <a class="btn btn-primary" href="#work">浏览作品 <Icon name="arrow-down" size={17} /></a>
+          <a class="btn btn-primary" href="#work">浏览作品 <Icon name="arrow-down" size={16} /></a>
           <a class="btn btn-ghost" href={href('/archive/')}>
             设计档案 <span class="btn-count">{ARCHIVE_TOTAL}</span>
           </a>
         </div>
-        <dl class="hero-stats" data-hero-item>
-          <div><dt>项目</dt><dd>04</dd></div>
-          <div><dt>文档</dt><dd>{ARCHIVE_TOTAL}</dd></div>
-          <div><dt>页数</dt><dd>{ARCHIVE_TOTAL_PAGES}</dd></div>
-        </dl>
+        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
       </div>
     </div>
 
     <div class="container hero-index" id="work" aria-labelledby="work-entries-title">
       <div class="hero-index-head">
-        <h2 id="work-entries-title" class="mini-label"><span>01</span> 四个项目</h2>
+        <h2 id="work-entries-title" class="mini-label"><span>01</span> 精选项目</h2>
         <span class="mini-note">独立设计与开发 · 按完成时间排序</span>
       </div>
       <ol class="hero-cards">
         {
           PROJECTS.map((p) => (
             <li data-hero-card>
-              <a class="hero-card" href={href(`/work/${p.slug}/`)} style={`--proj:${p.accent}`} data-cursor-label="查看">
+              <a class="hero-card" href={href(`/work/${p.slug}/`)} style={`--proj:${p.accent}`}>
                 <span class="hero-card-media">
                   <img
                     src={href(p.images[0].file)}
@@ -105,7 +102,7 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
                   <span class="hero-card-title">
                     {p.name}
                     <span class="hero-card-arrow" aria-hidden="true">
-                      <Icon name="arrow-up-right" size={16} />
+                      <Icon name="arrow-up-right" size={14} />
                     </span>
                   </span>
                   <span class="hero-card-sub">{p.typeShort}</span>
@@ -118,29 +115,26 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
+  <section class="focus-strip" aria-label="关注方向">
+    <div class="container focus-grid">
       {
-        [0, 1].map(() => (
-          <div class="marquee-group">
-            {MARQUEE.map((t) => (
-              <span class="mq-item">
-                {t}
-                <Icon name="asterisk" size={15} class="star" />
-              </span>
-            ))}
+        FOCUS.map((f) => (
+          <div class="focus-item">
+            <span class="focus-no">{f.no}</span>
+            <span class="focus-name">{f.name}</span>
+            <span class="focus-desc">{f.desc}</span>
           </div>
         ))
       }
     </div>
-  </div>
+  </section>
 
   <section class="section works" id="works" aria-labelledby="works-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">(02)</span> Selected Works</p>
+        <p class="kicker"><span class="kicker-num">02</span> Selected Works</p>
         <div class="section-head-row">
-          <h2 id="works-h" class="display">做过的游戏<span class="dot">.</span></h2>
+          <h2 id="works-h" class="display">做过的游戏</h2>
           <p class="section-desc">
             四个项目均由我独立设计与开发，覆盖 UE5 战斗解谜与潜入解谜、AIGC 互动影游和 Unity 生活模拟 RPG。每个项目保留真实画面、设计摘要与独立仓库入口。
           </p>
@@ -150,19 +144,12 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
       <div class="works-list">
         {
           PROJECTS.map((p, i) => (
-            <article
-              class:list={['work-entry', { 'is-flip': i % 2 === 1 }]}
-              style={`--proj:${p.accent}`}
-              data-reveal
-            >
+            <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
               <a
                 class="work-entry-media"
                 href={href(`/work/${p.slug}/`)}
                 aria-label={`查看项目：${p.name}`}
-                data-tilt
-                data-cursor-label="查看"
               >
-                <span class="work-entry-num" aria-hidden="true">{p.index}</span>
                 <figure class="work-entry-main">
                   <img
                     src={href(p.images[0].file)}
@@ -173,24 +160,12 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
                     decoding="async"
                   />
                 </figure>
-                {p.images.length > 1 && (
-                  <figure class="work-entry-sub" aria-hidden="true">
-                    <img
-                      src={href(p.images[1].file)}
-                      alt=""
-                      width={p.images[1].width}
-                      height={p.images[1].height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </figure>
-                )}
               </a>
 
               <div class="work-entry-body">
                 <div class="work-entry-meta">
+                  <span class="work-entry-index">{p.index}</span>
                   <span>{p.period}</span>
-                  <span>{p.role}</span>
                 </div>
                 <h3 class="work-entry-title">
                   <a href={href(`/work/${p.slug}/`)}>{p.name}</a>
@@ -202,7 +177,7 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
                 </ul>
                 <a class="text-link" href={href(`/work/${p.slug}/`)}>
                   <span>查看项目</span>
-                  <span class="tl-circle" aria-hidden="true"><Icon name="arrow-right" size={16} /></span>
+                  <span class="tl-circle" aria-hidden="true"><Icon name="arrow-right" size={15} /></span>
                 </a>
               </div>
             </article>
@@ -215,9 +190,9 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
   <section class="section archive-preview" aria-labelledby="archive-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">(03)</span> Archive</p>
+        <p class="kicker"><span class="kicker-num">03</span> Archive</p>
         <div class="section-head-row">
-          <h2 id="archive-h" class="display">设计档案<span class="dot">.</span></h2>
+          <h2 id="archive-h" class="display">设计档案</h2>
           <p class="section-desc">
             {ARCHIVE_SUMMARY} 从 AI NPC 的日程、记忆到 UI 面板，再到四款游戏的拆解，全部以 PDF 原件归档，可直接打开或下载。
           </p>
@@ -228,20 +203,20 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
         <div class="archive-board-side" data-reveal>
           <p class="archive-big"><span>{ARCHIVE_TOTAL}</span><small>份 PDF</small></p>
           <p class="archive-big"><span>{ARCHIVE_TOTAL_PAGES}</span><small>页</small></p>
-          <p class="archive-note">14 份设计文档，分 4 个专题；另有 4 篇游戏拆解。</p>
+          <p class="archive-note">14 份设计文档，分 4 个专题；<br />另有 4 篇游戏拆解。</p>
           <a class="btn btn-primary" href={href('/archive/')}>
-            浏览全部档案 <Icon name="arrow-up-right" size={17} />
+            浏览全部档案 <Icon name="arrow-up-right" size={16} />
           </a>
         </div>
 
         <div class="archive-topics" data-reveal>
           {
             topics.map((t) => (
-              <a class="topic-card" href={href(`/archive/#${t.key}`)} data-cursor-label="打开">
+              <a class="topic-card" href={href(`/archive/#${t.key}`)}>
                 <span class="topic-no">{t.no}</span>
                 <span class="topic-title">{t.title}</span>
                 <span class="topic-meta">{t.count} 份 · {t.pages} 页</span>
-                <span class="topic-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
+                <span class="topic-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={14} /></span>
               </a>
             ))
           }
@@ -249,7 +224,7 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
             <span class="topic-no">05</span>
             <span class="topic-title">游戏拆解</span>
             <span class="topic-meta">{analysisCount} 篇 · {analysisPages} 页</span>
-            <span class="topic-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={16} /></span>
+            <span class="topic-arrow" aria-hidden="true"><Icon name="arrow-up-right" size={14} /></span>
           </a>
         </div>
       </div>
@@ -259,9 +234,9 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
   <section class="section about-preview" id="about" aria-labelledby="about-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">(04)</span> About</p>
+        <p class="kicker"><span class="kicker-num">04</span> About</p>
         <div class="section-head-row">
-          <h2 id="about-h" class="display">关于<span class="dot">.</span></h2>
+          <h2 id="about-h" class="display">关于</h2>
           <p class="section-desc">
             计算机科学与技术专业在读。习惯把一个想法拆成规则、状态和界面，再做成能跑起来、能点开玩的原型。
           </p>
@@ -274,7 +249,7 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
             我关心的是一个玩法怎样从想法变成<em>能玩的东西</em>：规则、状态、界面，再到可验证的原型。这个站点把项目、设计文档和游戏拆解放在一起。
           </p>
           <a class="btn btn-ghost" href={href('/about/')}>
-            更多关于我 <Icon name="arrow-right" size={17} />
+            更多关于我 <Icon name="arrow-right" size={16} />
           </a>
         </div>
 
@@ -328,10 +303,10 @@ const MARQUEE = ['Game Design', 'Interaction', 'AI NPC', 'Prototyping', 'World B
 
       <div class="about-more">
         <a class="arrow-link" href={href('/about/#internship')}>
-          完整经历 <Icon name="arrow-right" size={16} />
+          完整经历 <Icon name="arrow-right" size={15} />
         </a>
         <a class="arrow-link" href={href('/about/#games')}>
-          完整游戏经验 <Icon name="arrow-right" size={16} />
+          完整游戏经验 <Icon name="arrow-right" size={15} />
         </a>
       </div>
     </div>

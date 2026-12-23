@@ -27,13 +27,12 @@ function isCurrent(key: string): boolean {
 
     <nav class="primary-nav" aria-label="站内导航">
       {
-        NAV.map((item, i) => (
+        NAV.map((item) => (
           <a
             class="nav-link"
             href={href(item.path)}
             aria-current={isCurrent(item.key) ? 'page' : undefined}
           >
-            <span class="nav-i">0{i + 1}</span>
             <span>{item.label}</span>
           </a>
         ))
@@ -48,7 +47,7 @@ function isCurrent(key: string): boolean {
         rel="noopener"
         aria-label="GitHub 主页"
       >
-        <Icon name="github" size={18} />
+        <Icon name="github" size={17} />
       </a>
 
       <details class="mobile-menu">

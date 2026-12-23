@@ -1,20 +1,23 @@
 :root {
-  /* 色彩令牌：夜间展厅 */
-  --bg: #0b0c0e;
-  --bg-soft: #0f1114;
-  --bg-elev: #14171b;
-  --surface: #16191e;
-  --surface-2: #1d2127;
-  --ink: #f4f0e6;
-  --ink-2: #b9b7ae;
-  --ink-3: #8a8b86;
-  --line: rgba(244, 240, 230, 0.1);
-  --line-2: rgba(244, 240, 230, 0.2);
-  --accent: #d7f25b;
-  --accent-ink: #10130a;
-  --accent-soft: rgba(215, 242, 91, 0.16);
+  /* 色彩令牌：低照度编辑式展厅 */
+  --bg: #0a0b0d;
+  --bg-soft: #0e1013;
+  --bg-elev: #121418;
+  --surface: #14171b;
+  --surface-2: #1a1e23;
+  --ink: #f1efe9;
+  --ink-2: #a6a7a3;
+  --ink-3: #7d7f7c;
+  --line: rgba(241, 239, 233, 0.08);
+  --line-2: rgba(241, 239, 233, 0.16);
+  --line-3: rgba(241, 239, 233, 0.28);
+  --accent: #c8ee58;
+  --accent-ink: #0c0e08;
+  --accent-soft: rgba(200, 238, 88, 0.12);
+  --paper: #ecebe5;
+  --paper-hover: #fbfaf6;
+  --paper-ink: #0b0c0e;
   --hot: #ff8a5c;
-  --night: #0b0c0e;
 
   /* 版式令牌 */
   --max: 1320px;
@@ -24,22 +27,12 @@
     'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'Space Grotesk Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
-  /* 圆角与阴影 */
+  /* 圆角 */
+  --r-xs: 6px;
   --r-sm: 10px;
-  --r-md: 18px;
-  --r-lg: 26px;
-  --r-xl: 34px;
-  --shadow-1: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
-
-  /* 尺寸阶梯 */
-  --sp-1: 8px;
-  --sp-2: 16px;
-  --sp-3: 24px;
-  --sp-4: 32px;
-  --sp-5: 48px;
-  --sp-6: 64px;
-  --sp-7: 96px;
-  --sp-8: 128px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 22px;
 
   /* 动效令牌 */
   --dur-1: 160ms;

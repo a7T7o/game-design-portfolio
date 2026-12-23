@@ -2,8 +2,8 @@
 
 个人作品集站点，静态多页，部署在 GitHub Pages：
 
-- 线上地址：https://a7t7o.github.io/game-design-portfolio/
-- 仓库：https://github.com/a7T7o/game-design-portfolio
+- 线上地址：https://a7t7o.github.io/jingtao/
+- 仓库：https://github.com/a7T7o/jingtao
 
 ## 站点结构
 
@@ -67,7 +67,7 @@ npm run build
 npm run preview
 ```
 
-`astro.config.mjs` 中设置了 `site: 'https://a7t7o.github.io'` 与 `base: '/game-design-portfolio'`。站内链接统一经 `src/utils/url.ts` 的 `href()` 生成，本地开发与子路径部署使用同一套路径。
+`astro.config.mjs` 中设置了 `site: 'https://a7t7o.github.io'` 与 `base: '/jingtao'`。站内链接统一经 `src/utils/url.ts` 的 `href()` 生成，本地开发与子路径部署使用同一套路径。
 
 ## 部署
 

@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   site: 'https://a7t7o.github.io',
-  base: '/game-design-portfolio',
+  base: '/jingtao',
   trailingSlash: 'ignore',
   build: {
     format: 'directory',

@@ -4,7 +4,7 @@ import { NAV, SITE } from '../data/site';
 import { href } from '../utils/url';
 
 interface Props {
-  current?: 'home' | 'work' | 'archive' | 'resume' | '404';
+  current?: 'home' | 'work' | 'archive' | 'about' | '404';
 }
 
 const { current } = Astro.props;
@@ -12,58 +12,75 @@ const { current } = Astro.props;
 function isCurrent(key: string): boolean {
   if (key === 'work') return current === 'work';
   if (key === 'archive') return current === 'archive';
-  if (key === 'resume') return current === 'resume';
+  if (key === 'about') return current === 'about';
   return false;
 }
 ---
 
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="container header-inner">
-    <a class="brand" href={href('/')} aria-label={`${SITE.name} · 游戏策划作品集 · 首页`}>
+    <a class="brand" href={href('/')} aria-label={`${SITE.name} · 个人作品集 · 首页`}>
+      <span class="brand-dot" aria-hidden="true"></span>
       <span class="brand-name">{SITE.name}</span>
-      <span class="brand-sub">游戏策划作品集</span>
+      <span class="brand-sub">PORTFOLIO</span>
     </a>
 
     <nav class="primary-nav" aria-label="站内导航">
       {
-        NAV.map((item) => (
+        NAV.map((item, i) => (
           <a
             class="nav-link"
             href={href(item.path)}
             aria-current={isCurrent(item.key) ? 'page' : undefined}
           >
-            {item.label}
+            <span class="nav-i">0{i + 1}</span>
+            <span>{item.label}</span>
           </a>
         ))
       }
     </nav>
 
-    <details class="mobile-menu">
-      <summary aria-label="打开菜单">
-        <span class="menu-open"><Icon name="menu" size={20} /></span>
-        <span class="menu-close"><Icon name="x" size={20} /></span>
-      </summary>
-      <nav class="mobile-panel" aria-label="站内导航（手机）">
-        {
-          NAV.map((item) => (
-            <a
-              href={href(item.path)}
-              aria-current={isCurrent(item.key) ? 'page' : undefined}
-            >
-              <span>{item.label}</span>
-              <Icon name="arrow-up-right" size={18} />
+    <div class="header-side">
+      <a
+        class="header-gh"
+        href={SITE.github}
+        target="_blank"
+        rel="noopener"
+        aria-label="GitHub 主页"
+      >
+        <Icon name="github" size={18} />
+      </a>
+
+      <details class="mobile-menu">
+        <summary aria-label="打开菜单">
+          <span class="menu-open"><Icon name="menu" size={20} /></span>
+          <span class="menu-close"><Icon name="x" size={20} /></span>
+        </summary>
+        <nav class="mobile-panel" aria-label="站内导航（手机）">
+          {
+            NAV.map((item, i) => (
+              <a
+                href={href(item.path)}
+                aria-current={isCurrent(item.key) ? 'page' : undefined}
+              >
+                <span class="m-link">
+                  <span class="m-num">0{i + 1}</span>
+                  <span>{item.label}</span>
+                </span>
+                <Icon name="arrow-up-right" size={20} />
+              </a>
+            ))
+          }
+          <div class="mobile-contact">
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <a href={`tel:${SITE.phone}`}>{SITE.phone}</a>
+            <a href={SITE.github} target="_blank" rel="noopener">
+              <Icon name="github" size={16} /> GitHub
             </a>
-          ))
-        }
-        <div class="mobile-contact">
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-          <a href={`tel:${SITE.phone}`}>{SITE.phone}</a>
-          <a href={SITE.github} target="_blank" rel="noopener">
-            <Icon name="github" size={16} /> GitHub
-          </a>
-        </div>
-      </nav>
-    </details>
+          </div>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 
@@ -81,7 +98,7 @@ function isCurrent(key: string): boolean {
       const target = event.target as HTMLElement | null;
       if (target?.closest('a')) menu.open = false;
     });
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia('(min-width: 901px)');
     mq.addEventListener('change', (event) => {
       if (event.matches) menu.open = false;
     });

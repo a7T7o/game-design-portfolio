@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/noto-serif-sc';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
@@ -11,7 +12,7 @@ import { canonical, href } from '../utils/url';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'work' | 'archive' | 'resume' | '404';
+  current?: 'home' | 'work' | 'archive' | 'about' | '404';
   motion?: boolean;
   noindex?: boolean;
 }
@@ -20,7 +21,7 @@ const {
   title = SITE.title,
   description = SITE.description,
   current,
-  motion = false,
+  motion = true,
   noindex = false,
 } = Astro.props;
 
@@ -36,7 +37,8 @@ const canonicalUrl = canonical(pathname);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#F3F3EF" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
@@ -45,15 +47,26 @@ const canonicalUrl = canonical(pathname);
     <meta property="og:description" content={description} />
     <script is:inline>
       document.documentElement.classList.replace('no-js', 'js');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-motion');
+        window.setTimeout(function () {
+          if (!window.__motionReady) document.documentElement.classList.remove('js-motion');
+        }, 3000);
+      }
     </script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true" data-scroll-progress></div>
     <SiteHeader current={current} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <SiteFooter />
+    <div class="cursor" aria-hidden="true" data-cursor>
+      <div class="cursor-dot"></div>
+      <div class="cursor-ring"><span></span></div>
+    </div>
     {motion && <script>import '../scripts/motion.js';</script>}
   </body>
 </html>

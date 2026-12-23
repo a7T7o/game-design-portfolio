@@ -126,7 +126,7 @@ export const PROJECTS: Project[] = [
         nature: '实机画面',
       },
     ],
-    accent: '#4E7C66',
+    accent: '#8FD6B4',
     tags: ['战斗解谜', '传波路线', '跨区机关'],
     links: [
       { kind: 'project', label: '独立项目主页', href: 'https://a7t7o.github.io/xunshengzhe/' },
@@ -213,7 +213,7 @@ export const PROJECTS: Project[] = [
         nature: '实机画面',
       },
     ],
-    accent: '#B54A2E',
+    accent: '#FF9270',
     tags: ['潜入解谜', '目击质问', '日程编排'],
     links: [
       { kind: 'project', label: '独立项目主页', href: 'https://a7t7o.github.io/quanyuanneigui/' },
@@ -313,7 +313,7 @@ export const PROJECTS: Project[] = [
         nature: '设计文档配图',
       },
     ],
-    accent: '#20395C',
+    accent: '#7FA8FF',
     tags: ['限时选择', '分支后果', 'AIGC 管线'],
     links: [
       { kind: 'project', label: '独立项目主页', href: 'https://a7t7o.github.io/chalu/' },
@@ -419,7 +419,7 @@ export const PROJECTS: Project[] = [
         nature: '实机画面',
       },
     ],
-    accent: '#B87A12',
+    accent: '#FFC46B',
     tags: ['生活模拟', '跨场景存档', '多 Agent 协作'],
     links: [
       { kind: 'repo', label: 'GitHub 仓库', href: 'https://github.com/a7T7o/Sunset' },

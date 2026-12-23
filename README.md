@@ -1,6 +1,6 @@
-# 李京涛｜游戏策划作品集
+# 李京涛｜个人作品集
 
-个人游戏策划作品集站点，静态多页，部署在 GitHub Pages：
+个人作品集站点，静态多页，部署在 GitHub Pages：
 
 - 线上地址：https://a7t7o.github.io/game-design-portfolio/
 - 仓库：https://github.com/a7T7o/game-design-portfolio
@@ -9,24 +9,25 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `/` | 首页：姓名与定位、四个项目入口、实习经历、作品档案、归档入口、核心能力、游戏经历、教育经历 |
+| `/` | 首页：姓名与方向、四个项目入口、精选作品、设计档案专题、关于、联系 |
 | `/work/xunshengzhe/` | 循声者（UE5.8 第三人称战斗解谜 Demo） |
 | `/work/quanyuanneigui/` | 全员内鬼（UE5 第三人称办公室潜入解谜 Demo） |
 | `/work/chalu/` | 最后一帧·岔路（AIGC 互动影游 Demo） |
 | `/work/sunset/` | Sunset（Unity 6 2D 像素生活模拟 RPG Demo） |
-| `/archive/` | 18 份策划案与拆解案 PDF 归档（14 份策划案 + 4 篇游戏拆解） |
-| `/resume/` | 简历网页版与 PDF 下载 |
+| `/archive/` | 18 份设计文档与游戏拆解 PDF 归档（可筛选、可打开、可下载） |
+| `/about/` | 关于：经历、能力与工具、游戏经验、教育、联系，附履历 PDF 下载 |
+| `/resume/` | 跳转到 `/about/` 的兼容页 |
 | `/404.html` | 自定义 404 页 |
 
 ## 内容来源
 
-- 简历与经历：简历 V12，公开副本位于 `public/files/resume/li-jingtao-game-design-resume-v12.pdf`。
-- 四个项目：内容取自简历 V12 的项目段落；各自的设计文档、源码与版本在独立仓库中维护：
+- 经历与教育：个人履历 V12，公开副本位于 `public/files/resume/li-jingtao-game-design-resume-v12.pdf`。
+- 四个项目：内容取自履历 V12 的项目段落；各自的设计文档、源码与版本在独立仓库中维护：
   - https://github.com/a7T7o/xunshengzhe
   - https://github.com/a7T7o/quanyuanneigui
   - https://github.com/a7T7o/chalu
   - https://github.com/a7T7o/Sunset
-- 策划案与拆解案：18 份 PDF 的公开副本位于 `public/files/design/` 与 `public/files/analysis/`；公开副本已移除本机路径链接与内部措辞，源文件未改动。
+- 设计文档与拆解案：18 份 PDF 的公开副本位于 `public/files/design/` 与 `public/files/analysis/`；公开副本已移除本机路径链接与内部措辞，源文件未改动。
 - 项目图片：位于 `public/media/<slug>/`，均为项目真实画面或设计文档配图；图注标明画面性质。
 
 ## 目录结构
@@ -37,14 +38,14 @@
 ├─ public/
 │  ├─ favicon.svg
 │  ├─ robots.txt
-│  ├─ files/            # 简历与 18 份 PDF 公开副本
+│  ├─ files/            # 履历与 18 份 PDF 公开副本
 │  └─ media/            # 4 个项目的封面与内页图（webp）
 ├─ src/
-│  ├─ components/       # 站点页眉、页脚、图标
-│  ├─ data/             # 站点、项目、归档、简历数据
+│  ├─ components/       # 页眉、页脚、图标
+│  ├─ data/             # 站点、项目、归档、经历数据
 │  ├─ layouts/          # Base.astro
-│  ├─ pages/            # 首页 / 作品详情 / 归档 / 简历 / 404
-│  ├─ scripts/          # motion.js（GSAP Core）
+│  ├─ pages/            # 首页 / 作品详情 / 设计档案 / 关于 / 404
+│  ├─ scripts/          # motion.js（GSAP + ScrollTrigger）
 │  ├─ styles/           # tokens.css / base.css / components.css
 │  └─ utils/            # url.ts（base 路径工具）
 └─ .github/workflows/deploy.yml
@@ -74,11 +75,11 @@ npm run preview
 
 ## 视觉与动效
 
-- 视觉令牌在 `src/styles/tokens.css`：纸灰底 `#F3F3EF`、墨色 `#101418`、主强调色 `#1B3BFF`、少量橙色点缀 `#FF5B24`。
-- 字体：中文用系统黑体栈，西文 / 数字用自托管的 Space Grotesk（`@fontsource-variable/space-grotesk`）。
-- 动效只有三条：首页 Hero 入场（700ms，一次）、作品索引预览切换（280ms）、区块进入（320ms）。
-- 首屏与正文不依赖 JS：CSS 默认全部可见，只在 `html.js-motion` 存在时才设置初始隐藏态；`prefers-reduced-motion: reduce` 下跳过全部位移动画。
-- 作品索引在桌面端支持 hover / focus 切换右侧预览图，触屏端在每行内常驻缩略图。
+- 深色展厅式视觉：底色 `#0b0c0e`、正文暖白 `#f4f0e6`、强调色青柠 `#d7f25b`，令牌集中在 `src/styles/tokens.css`。
+- 字体：中文标题用自托管的 Noto Serif SC 变量字体，正文与西文用 Space Grotesk（均为 `@fontsource-variable`）。
+- 动效（`src/scripts/motion.js`）：首页标题逐字入场、项目卡片与区块滚动渐入、作品封面视差与鼠标倾斜、桌面自定义光标、顶部滚动进度条；均可被 `prefers-reduced-motion: reduce` 关闭。
+- 渐进增强：`html.js-motion` 在 `<head>` 内同步设置并带 3 秒 watchdog；JS 未执行或出错时自动回退为全静态可见。开启减少动效或无 JS 时正文与全部内容完整可见。
+- 项目索引与卡片全部使用真实截图，图片为 `loading="lazy"` + 固定宽高，避免布局抖动。
 
 ## 许可
 

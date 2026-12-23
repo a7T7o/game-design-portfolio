@@ -27,155 +27,195 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 ---
 
 <Base title={`${project.name}｜作品`} description={description} current="work" motion>
-  <article class="work-hero" style={`--proj:${project.accent}`} aria-labelledby="work-title">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="面包屑">
-        <a href={href('/#work')}>作品</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{project.name}</span>
-      </nav>
+  <article class="work-page" style={`--proj:${project.accent}`} aria-labelledby="work-title">
+    <header class="work-head">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑">
+          <a href={href('/#work')}>作品</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{project.name}</span>
+        </nav>
 
-      <div class="work-hero-grid">
-        <div>
-          <p class="work-kicker">{project.index} / 04 · {project.period}</p>
-          <h1 id="work-title" class="work-title">{project.name}</h1>
-          <p class="work-type">{project.typeLine}</p>
-        </div>
-        <div class="work-tags">
-          {project.tags.map((t) => <span class="tag">{t}</span>)}
+        <div class="work-hero-grid">
+          <div>
+            <div class="work-kicker"><span>{project.index}</span> / 04 · {project.period}</div>
+            <h1 id="work-title" class="work-title">{project.name}</h1>
+            <p class="work-type">{project.typeLine}</p>
+          </div>
+          <div class="work-head-side">
+            <span class="work-role">{project.role}</span>
+            <ul class="work-tags">
+              {project.tags.map((t) => <li class="tag">{t}</li>)}
+            </ul>
+          </div>
         </div>
       </div>
 
-      <figure class="figure work-cover">
-        <img
-          src={href(cover.file)}
-          alt={cover.alt}
-          width={cover.width}
-          height={cover.height}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-        />
-        <figcaption>{cover.caption}</figcaption>
-      </figure>
-    </div>
-  </article>
+      <div class="container">
+        <figure class="work-cover" data-reveal>
+          <img
+            src={href(cover.file)}
+            alt={cover.alt}
+            width={cover.width}
+            height={cover.height}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <figcaption>{cover.caption}</figcaption>
+        </figure>
+      </div>
+    </header>
 
-  <div class="container work-layout">
-    <aside class="work-aside">
-      <div class="meta-table">
-        <h2>项目信息</h2>
-        <dl>
-          <dt>类型</dt><dd>{project.typeLine}</dd>
-          <dt>时间</dt><dd>{project.period}</dd>
-          <dt>引擎</dt><dd>{project.engine}</dd>
-          <dt>角色</dt><dd>{project.role}</dd>
-        </dl>
-        <div class="meta-links">
+    <div class="container work-layout">
+      <aside class="work-aside">
+        <div class="meta-card">
+          <h2>项目信息</h2>
+          <dl>
+            <div class="meta-row">
+              <dt>类型</dt>
+              <dd>{project.typeLine}</dd>
+            </div>
+            <div class="meta-row">
+              <dt>时间</dt>
+              <dd>{project.period}</dd>
+            </div>
+            <div class="meta-row">
+              <dt>引擎</dt>
+              <dd>{project.engine}</dd>
+            </div>
+            <div class="meta-row">
+              <dt>角色</dt>
+              <dd>{project.role}</dd>
+            </div>
+          </dl>
+          <div class="meta-links">
+            {
+              project.links.map((l) => (
+                <a href={l.href} target="_blank" rel="noopener">
+                  <span>{l.label}</span>
+                  <Icon name={linkIcon(l.kind)} size={16} />
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </aside>
+
+      <div class="work-main">
+        <p class="work-lead" data-reveal>{project.summary}</p>
+
+        <div class="core-callout" data-reveal>
+          <span class="label">核心玩法</span>
+          <p>{project.coreGameplay}</p>
+        </div>
+
+        <section class="work-section" aria-labelledby="design-h">
+          <h2 id="design-h">核心设计</h2>
           {
-            project.links.map((l) => (
-              <a href={l.href} target="_blank" rel="noopener">
-                <span>{l.label}</span>
-                <Icon name={linkIcon(l.kind)} size={16} />
-              </a>
+            project.groups.map((g) => (
+              <div class="design-group">
+                <h3>{g.title}</h3>
+                {g.intro && <p class="group-intro">{g.intro}</p>}
+                <ul class="point-list">
+                  {g.points.map((pt) => (
+                    <li>
+                      <span class="point-label">{pt.label}</span>
+                      <span class="point-text">{pt.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))
           }
-        </div>
-      </div>
-    </aside>
+        </section>
 
-    <div class="work-main">
-      <p class="work-lead">{project.summary}</p>
-
-      <div class="core-callout">
-        <span class="label">核心玩法</span>
-        <p>{project.coreGameplay}</p>
-      </div>
-
-      <section class="work-section" aria-labelledby="design-h">
-        <h2 id="design-h">核心设计</h2>
         {
-          project.groups.map((g) => (
-            <div class="design-group">
-              <h3>{g.title}</h3>
-              {g.intro && <p class="group-intro">{g.intro}</p>}
+          project.verification.length > 0 && (
+            <section class="work-section" aria-labelledby="verify-h">
+              <h2 id="verify-h">验证与落地</h2>
               <ul class="point-list">
-                {g.points.map((pt) => (
+                {project.verification.map((pt) => (
                   <li>
                     <span class="point-label">{pt.label}</span>
                     <span class="point-text">{pt.text}</span>
                   </li>
                 ))}
               </ul>
-            </div>
-          ))
+            </section>
+          )
         }
-      </section>
 
-      {
-        project.verification.length > 0 && (
-          <section class="work-section" aria-labelledby="verify-h">
-            <h2 id="verify-h">验证与落地</h2>
-            <ul class="point-list">
-              {project.verification.map((pt) => (
-                <li>
-                  <span class="point-label">{pt.label}</span>
-                  <span class="point-text">{pt.text}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
+        {
+          gallery.length > 0 && (
+            <section class="work-section" aria-labelledby="gallery-h">
+              <h2 id="gallery-h">画面</h2>
+              <div class="work-gallery">
+                {gallery.map((img) => (
+                  <figure class="figure">
+                    <img
+                      src={href(img.file)}
+                      alt={img.alt}
+                      width={img.width}
+                      height={img.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>{img.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        }
 
-      {
-        gallery.length > 0 && (
-          <section class="work-section" aria-labelledby="gallery-h">
-            <h2 id="gallery-h">画面</h2>
-            <div class="work-gallery">
-              {gallery.map((img) => (
-                <figure class="figure">
-                  <img
-                    src={href(img.file)}
-                    alt={img.alt}
-                    width={img.width}
-                    height={img.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption>{img.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        )
-      }
+        <section class="work-section" aria-labelledby="exit-h">
+          <h2 id="exit-h">项目出口</h2>
+          <p class="exits-note">项目源码、版本与试玩包在独立仓库维护；本页只做索引与摘要。</p>
+          <div class="work-exits">
+            {
+              project.links.map((l) => (
+                <a class="exit-card" href={l.href} target="_blank" rel="noopener">
+                  <span>{l.label}</span>
+                  <Icon name={linkIcon(l.kind)} size={16} />
+                </a>
+              ))
+            }
+          </div>
+        </section>
 
-      <section class="work-section" aria-labelledby="exit-h">
-        <h2 id="exit-h">项目出口</h2>
-        <p class="exits-note">项目源码、版本与试玩包在独立仓库维护；本页只做索引与摘要。</p>
-        <div class="work-exits">
-          {
-            project.links.map((l) => (
-              <a class="btn btn-ghost btn-sm" href={l.href} target="_blank" rel="noopener">
-                {l.label} <Icon name={linkIcon(l.kind)} size={15} />
-              </a>
-            ))
-          }
-        </div>
-      </section>
+        <a
+          class="next-project"
+          href={href(`/work/${next.slug}/`)}
+          aria-label={`下一个项目：${next.name}`}
+          data-reveal
+          data-cursor-label="下一个"
+        >
+          <img
+            src={href(next.images[0].file)}
+            alt=""
+            width={next.images[0].width}
+            height={next.images[0].height}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="next-inner">
+            <span class="next-label">Next Project · {next.index}</span>
+            <span class="next-name">{next.name}</span>
+            <span class="next-meta">{next.typeLine}</span>
+          </span>
+          <span class="next-arrow" aria-hidden="true"><Icon name="arrow-right" size={22} /></span>
+        </a>
 
-      <nav class="next-project" aria-label="项目导航">
-        <div>
-          <span class="next-label">下一个项目</span>
-          <a class="next-link" href={href(`/work/${next.slug}/`)}>
-            {next.name} <Icon name="arrow-right" size={26} />
+        <div class="back-row">
+          <a class="arrow-link" href={href('/#work')}>
+            <Icon name="arrow-left" size={16} /> 返回作品
+          </a>
+          <a class="arrow-link" href={href('/archive/')}>
+            浏览设计档案 <Icon name="arrow-right" size={16} />
           </a>
         </div>
-        <a class="back-link" href={href('/#work')}>
-          <Icon name="arrow-left" size={16} /> 返回作品
-        </a>
-      </nav>
+      </div>
     </div>
-  </div>
+  </article>
 </Base>

@@ -9,33 +9,63 @@ import {
   ARCHIVE_TOTAL_PAGES,
 } from '../data/archive';
 import { href } from '../utils/url';
+
+const designCount = ARCHIVE_GROUPS.find((g) => g.key === 'design')?.sections.reduce(
+  (n, s) => n + s.items.length,
+  0,
+);
+const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections.reduce(
+  (n, s) => n + s.items.length,
+  0,
+);
 ---
 
 <Base
-  title="策划案与拆解案"
-  description="李京涛的 18 份策划案与游戏拆解案 PDF 归档：14 份策划案（4 个专题）与 4 篇游戏拆解，共 264 页。"
+  title="设计档案"
+  description="李京涛的设计档案：18 份设计文档与游戏拆解 PDF，涵盖 AI NPC 动态日程、记忆系统、场景对象、UI 设计，以及四款游戏的拆解，共 264 页。"
   current="archive"
+  motion
 >
   <div class="container page-head">
-    <h1 class="page-title">策划案与拆解案</h1>
+    <p class="kicker"><span class="kicker-num">(Archive)</span> 18 PDFs · 264 Pages</p>
+    <h1 class="page-title">设计档案<span class="dot">.</span></h1>
     <p class="page-sub">{ARCHIVE_SUMMARY}</p>
     <div class="page-stats">
       <span><strong>{ARCHIVE_TOTAL}</strong> 份 PDF</span>
       <span><strong>{ARCHIVE_TOTAL_PAGES}</strong> 页</span>
-      <span><strong>14</strong> 份策划案 · 4 个专题</span>
-      <span><strong>4</strong> 篇游戏拆解</span>
+      <span><strong>{designCount}</strong> 份设计文档 · 4 个专题</span>
+      <span><strong>{analysisCount}</strong> 篇游戏拆解</span>
     </div>
     <p class="archive-declare">{ARCHIVE_DISCLAIMER}</p>
-    <nav class="archive-jump" aria-label="归档分组">
-      {ARCHIVE_GROUPS.map((g) => <a href={`#archive-${g.key}`}>{g.title}</a>)}
-    </nav>
+
+    <div class="archive-bar">
+      <div class="archive-filters" role="group" aria-label="筛选档案" data-archive-filters hidden>
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+          全部 <span class="fc">{ARCHIVE_TOTAL}</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="design" aria-pressed="false">
+          设计文档 <span class="fc">{designCount}</span>
+        </button>
+        <button class="filter-btn" type="button" data-filter="analysis" aria-pressed="false">
+          游戏拆解 <span class="fc">{analysisCount}</span>
+        </button>
+      </div>
+      <nav class="archive-jump" aria-label="归档分组">
+        {ARCHIVE_GROUPS.map((g) => <a href={`#archive-${g.key}`}>{g.title}</a>)}
+      </nav>
+    </div>
   </div>
 
   <div class="container">
     {
       ARCHIVE_GROUPS.map((group) => (
-        <section class="archive-group" id={`archive-${group.key}`} aria-labelledby={`archive-h-${group.key}`}>
-          <div class="archive-group-head">
+        <section
+          class="archive-group"
+          id={`archive-${group.key}`}
+          data-archive-group={group.key}
+          aria-labelledby={`archive-h-${group.key}`}
+        >
+          <div class="archive-group-head" data-reveal>
             <h2 id={`archive-h-${group.key}`}>{group.title}</h2>
             <span class="archive-group-count">
               {group.sections.reduce((n, s) => n + s.items.length, 0)} 份
@@ -44,7 +74,7 @@ import { href } from '../utils/url';
           <p class="archive-group-note">{group.note}</p>
 
           {group.sections.map((section) => (
-            <div class="archive-section">
+            <div class="archive-section" id={section.key}>
               <h3>{section.title}</h3>
               <ol class="archive-list">
                 {section.items.map((item) => (
@@ -78,7 +108,25 @@ import { href } from '../utils/url';
 
     <div class="archive-foot">
       <a class="arrow-link" href={href('/#work')}><Icon name="arrow-left" size={16} /> 返回作品</a>
-      <a class="arrow-link" href="#top">回到顶部 <Icon name="arrow-up" size={16} /></a>
+      <a class="arrow-link" href={href('/about/')}>关于我 <Icon name="arrow-right" size={16} /></a>
     </div>
   </div>
+
+  <script>
+    const wrap = document.querySelector<HTMLElement>('[data-archive-filters]');
+    if (wrap) {
+      wrap.hidden = false;
+      const buttons = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+      const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-archive-group]'));
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.dataset.filter ?? 'all';
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          groups.forEach((g) => {
+            g.hidden = filter !== 'all' && g.dataset.archiveGroup !== filter;
+          });
+        });
+      });
+    }
+  </script>
 </Base>

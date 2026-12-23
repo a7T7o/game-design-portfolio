@@ -1,23 +1,35 @@
 :root {
-  /* 色彩令牌 */
-  --bg: #f3f3ef;
-  --bg-elev: #ffffff;
-  --paper-2: #e9e9e3;
-  --ink: #101418;
-  --ink-2: #58606b;
-  --line: #d3d6cf;
-  --accent: #1b3bff;
-  --accent-soft: #a9b8ff;
-  --hot: #ff5b24;
-  --night: #0f1216;
-  --night-2: #191e25;
+  /* 色彩令牌：夜间展厅 */
+  --bg: #0b0c0e;
+  --bg-soft: #0f1114;
+  --bg-elev: #14171b;
+  --surface: #16191e;
+  --surface-2: #1d2127;
+  --ink: #f4f0e6;
+  --ink-2: #b9b7ae;
+  --ink-3: #8a8b86;
+  --line: rgba(244, 240, 230, 0.1);
+  --line-2: rgba(244, 240, 230, 0.2);
+  --accent: #d7f25b;
+  --accent-ink: #10130a;
+  --accent-soft: rgba(215, 242, 91, 0.16);
+  --hot: #ff8a5c;
+  --night: #0b0c0e;
 
   /* 版式令牌 */
-  --max: 1240px;
-  --gutter: 24px;
-  --font-sans: 'Space Grotesk Variable', 'Noto Sans SC', 'Source Han Sans SC',
-    'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --max: 1320px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --font-display: 'Noto Serif SC Variable', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-sans: 'Space Grotesk Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'Space Grotesk Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* 圆角与阴影 */
+  --r-sm: 10px;
+  --r-md: 18px;
+  --r-lg: 26px;
+  --r-xl: 34px;
+  --shadow-1: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
 
   /* 尺寸阶梯 */
   --sp-1: 8px;
@@ -30,10 +42,10 @@
   --sp-8: 128px;
 
   /* 动效令牌 */
-  --dur-1: 140ms;
-  --dur-2: 280ms;
-  --dur-3: 700ms;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-1: 160ms;
+  --dur-2: 320ms;
+  --dur-3: 720ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }
 

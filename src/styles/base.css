@@ -389,7 +389,7 @@ main:focus {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   color: var(--ink-3);
   padding-top: 2px;
 }

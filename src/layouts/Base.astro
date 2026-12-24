@@ -26,7 +26,7 @@ const {
 } = Astro.props;
 
 const fullTitle = title === SITE.title ? title : `${title}｜${SITE.name}`;
-const pathname = Astro.url.pathname.replace(/^\/jingtao/, '') || '/';
+const pathname = Astro.url.pathname.replace(/^\/personal-homepage/, '') || '/';
 const canonicalUrl = canonical(pathname);
 ---
 

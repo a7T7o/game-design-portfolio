@@ -1,9 +1,9 @@
 {
-  "name": "jingtao-portfolio",
+  "name": "personal-homepage",
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "李京涛 · 个人作品集（静态站点）",
+  "description": "李京涛 · 个人主页（静态站点）",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

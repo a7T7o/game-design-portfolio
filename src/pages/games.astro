@@ -1,0 +1,227 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  GAME_DEEP_GAMES,
+  GAME_GENRES,
+  GAME_GENRE_COUNT,
+  GAME_READINGS,
+  GAME_TOTAL_HOURS,
+  GAME_TOTAL_TITLES,
+  type GameGenre,
+} from '../data/games';
+import { href } from '../utils/url';
+
+const countOf = (g: GameGenre) => g.games?.length ?? g.coop?.length ?? 0;
+const deepLabel = GAME_DEEP_GAMES.map((g) =>
+  g.title === '金铲铲之战' ? '金铲铲' : g.title === '王者荣耀' ? '王者' : g.title,
+).join(' / ');
+const totalHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
+const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixed(2)}%`;
+---
+
+<Base
+  title="游戏经历"
+  description={`李京涛的游戏经历：${GAME_GENRE_COUNT} 个品类、${GAME_TOTAL_TITLES} 款游戏、约 ${totalHours} 小时有记录游玩，记录每款游戏的时长、段位、完成度与关联作品。`}
+  current="games"
+  motion
+>
+  <div class="games-page">
+    <section class="gp-hero" aria-labelledby="games-title">
+      <div class="container">
+        <div class="gp-hero-grid">
+          <div>
+            <p class="gp-kicker"><strong>03</strong> Play Log · 游戏经历</p>
+            <h1 id="games-title">
+              游戏经历
+              <span>PLAY LOG / A LONG-TERM PLAYER'S ARCHIVE</span>
+            </h1>
+          </div>
+          <p class="gp-hero-lead">
+            不是一张只列名字的通关清单。这里保留了<strong>玩到哪、玩多久、卡在什么系统里</strong>：{GAME_GENRE_COUNT}
+            个品类、{GAME_TOTAL_TITLES} 款游戏，约 {totalHours} 小时有记录的游玩。
+          </p>
+        </div>
+
+        <div class="gp-stats" aria-label="游戏经历总览">
+          <div class="gp-stat">
+            <div class="gp-stat-num">{totalHours}<em>h</em></div>
+            <div class="gp-stat-label">有记录的游玩时长</div>
+          </div>
+          <div class="gp-stat">
+            <div class="gp-stat-num">{GAME_TOTAL_TITLES}<em>款</em></div>
+            <div class="gp-stat-label">游戏 / 系列</div>
+          </div>
+          <div class="gp-stat">
+            <div class="gp-stat-num">{GAME_GENRE_COUNT}<em>个品类</em></div>
+            <div class="gp-stat-label">从自走棋到叙事单机</div>
+          </div>
+          <div class="gp-stat">
+            <div class="gp-stat-num">{GAME_DEEP_GAMES.length}<em>款 1000h+</em></div>
+            <div class="gp-stat-label">{deepLabel}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gp-readings" aria-labelledby="readings-title">
+      <div class="container">
+        <div class="gp-section-head">
+          <div>
+            <p class="gp-section-kicker">Reading Pathways / 四条阅读线索</p>
+            <h2 id="readings-title">比起“玩过”，时间花在哪里更像我</h2>
+          </div>
+          <p class="gp-section-note">
+            下面四条不是给每款游戏写评价，而是把这份清单里反复出现的玩家行为抽出来：长期跟系统、在多人里组织和指挥、回头验证叙事分支、在模拟经营里找规则。
+          </p>
+        </div>
+
+        <div class="gp-reading-grid">
+          {
+            GAME_READINGS.map((r) => (
+              <article class="gp-reading">
+                <span class="gp-reading-num">{r.no}</span>
+                <div>
+                  <h3>{r.title}</h3>
+                  <p>{r.text}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="gp-catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="container">
+        <div class="gp-catalog-head">
+          <div>
+            <p class="gp-section-kicker">Full Catalog / 全部游戏</p>
+            <h2 id="catalog-title">全部游戏经历</h2>
+          </div>
+          <p>
+            按品类归档，共 {GAME_GENRE_COUNT} 个分类、{GAME_TOTAL_TITLES}
+            款游戏。时长只统计有明确记录的部分；段位、进度、二周目、联机方式和消费记录按原话保留。
+          </p>
+        </div>
+
+        <div class="gp-catalog-layout">
+          <aside class="gp-genre-nav" aria-label="游戏品类目录">
+            <div class="gp-genre-nav-title">Index · {GAME_GENRE_COUNT} 个品类</div>
+            <nav>
+              {
+                GAME_GENRES.map((g) => (
+                  <a href={`#${g.id}`}>
+                    <span>
+                      <i>{g.no}</i>
+                      {g.name}
+                    </span>
+                    <em>{countOf(g)}</em>
+                  </a>
+                ))
+              }
+            </nav>
+          </aside>
+
+          <div class="gp-genre-list">
+            {
+              GAME_GENRES.map((genre) => (
+                <section class="gp-genre-section" id={genre.id}>
+                  <header class="gp-genre-head">
+                    <span class="gp-genre-num">{genre.no}</span>
+                    <h2>{genre.name}</h2>
+                    <span class="gp-genre-en">{genre.en}</span>
+                    <span class="gp-genre-total">
+                      <b>{countOf(genre)} 款</b>
+                      {' · '}
+                      {genre.hours ? `已记录 ${genre.hours.toLocaleString('en-US')} h` : '未记录时长'}
+                    </span>
+                  </header>
+
+                  {genre.games && (
+                    <div class="gp-game-list">
+                      {genre.games.map((game) => (
+                        <article
+                          class:list={['gp-game', { 'is-deep': (game.hours ?? 0) >= 1000 }]}
+                        >
+                          <div class="gp-game-title">
+                            <h3>
+                              {game.title}
+                              {game.titleNote && (
+                                <span class="gp-title-note">{game.titleNote}</span>
+                              )}
+                            </h3>
+                            {game.links && (
+                              <div class="gp-game-tags">
+                                {game.links.map((link) => (
+                                  <a class="gp-pill gp-pill-link" href={href(link.href)}>
+                                    {link.label}
+                                  </a>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <p class="gp-game-desc">{game.desc}</p>
+                          <div class="gp-game-metric">
+                            {game.hours ? (
+                              <>
+                                <span class="gp-hours">
+                                  <span class="gp-pre">约</span>
+                                  {game.hours.toLocaleString('en-US')}
+                                  <small>h</small>
+                                </span>
+                                <div class="gp-hour-bar">
+                                  <i style={`width:${hourWidth(game.hours)}`} />
+                                </div>
+                              </>
+                            ) : (
+                              <span class="gp-no-hour">{game.status}</span>
+                            )}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+
+                  {genre.coop && (
+                    <div class="gp-coop-grid">
+                      {genre.coop.map((item) => (
+                        <div class="gp-coop-item">
+                          <span class="gp-coop-title">{item.title}</span>
+                          <span class="gp-coop-status">{item.status}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav a'));
+    const sections = links
+      .map((a) => document.querySelector<HTMLElement>(a.getAttribute('href') ?? ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if ('IntersectionObserver' in window && sections.length) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              links.forEach((a) =>
+                a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`),
+              );
+            }
+          });
+        },
+        { rootMargin: '-18% 0px -72% 0px', threshold: 0 },
+      );
+      sections.forEach((s) => io.observe(s));
+      links[0]?.classList.add('is-active');
+    }
+  </script>
+</Base>

@@ -6,9 +6,15 @@ import { PROJECTS } from '../data/projects';
 import {
   INTERNSHIP,
   SKILLS,
-  GAMES_BRIEF,
   EDUCATION,
 } from '../data/resume';
+import {
+  GAME_DEEP_GAMES,
+  GAME_GENRE_COUNT,
+  GAME_READINGS,
+  GAME_TOTAL_HOURS,
+  GAME_TOTAL_TITLES,
+} from '../data/games';
 import {
   ARCHIVE_GROUPS,
   ARCHIVE_SUMMARY,
@@ -33,6 +39,8 @@ const analysisPages = analysisGroup.sections.reduce(
   (n, s) => n + s.items.reduce((m, item) => m + item.pages, 0),
   0,
 );
+
+const totalGameHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
 
 const FOCUS = [
   { no: '01', name: '游戏设计', desc: '规则、系统与玩法循环' },
@@ -65,11 +73,14 @@ const FOCUS = [
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
         <div class="hero-actions" data-hero-item>
           <a class="btn btn-primary" href="#work">浏览作品 <Icon name="arrow-down" size={16} /></a>
+          <a class="btn btn-ghost" href={href('/games/')}>
+            游戏经历 <span class="btn-count">{GAME_TOTAL_TITLES}</span>
+          </a>
           <a class="btn btn-ghost" href={href('/archive/')}>
             设计档案 <span class="btn-count">{ARCHIVE_TOTAL}</span>
           </a>
         </div>
-        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
+        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_TOTAL_TITLES} 款游戏 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
       </div>
     </div>
 
@@ -187,10 +198,63 @@ const FOCUS = [
     </div>
   </section>
 
+  <section class="section home-games" id="games" aria-labelledby="home-games-h">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <p class="kicker"><span class="kicker-num">03</span> Play Log</p>
+        <div class="section-head-row">
+          <h2 id="home-games-h" class="display">游戏经历</h2>
+          <p class="section-desc">
+            {GAME_GENRE_COUNT} 个品类、{GAME_TOTAL_TITLES} 款游戏、约 {totalGameHours} 小时有记录游玩。完整目录单独成页，记录每款游戏的时长、段位、完成度，以及它们和项目、拆解之间的关系。
+          </p>
+        </div>
+      </header>
+
+      <div class="home-games-stats" data-reveal aria-label="游戏经历总览">
+        <div>
+          <div class="home-games-stat-num">{totalGameHours}<em>h</em></div>
+          <div class="home-games-stat-label">有记录的游玩时长</div>
+        </div>
+        <div>
+          <div class="home-games-stat-num">{GAME_TOTAL_TITLES}<em>款</em></div>
+          <div class="home-games-stat-label">游戏 / 系列</div>
+        </div>
+        <div>
+          <div class="home-games-stat-num">{GAME_GENRE_COUNT}<em>个品类</em></div>
+          <div class="home-games-stat-label">从自走棋到叙事单机</div>
+        </div>
+        <div>
+          <div class="home-games-stat-num">{GAME_DEEP_GAMES.length}<em>款 1000h+</em></div>
+          <div class="home-games-stat-label">长期持续游玩</div>
+        </div>
+      </div>
+
+      <div class="home-games-lines" data-reveal>
+        {
+          GAME_READINGS.map((r) => (
+            <article class="home-games-line">
+              <span class="home-games-line-num">{r.no}</span>
+              <div>
+                <h3>{r.title}</h3>
+                <p>{r.text}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="home-games-foot">
+        <a class="arrow-link" href={href('/games/')}>
+          查看完整游戏经历 <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section class="section archive-preview" aria-labelledby="archive-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">03</span> Archive</p>
+        <p class="kicker"><span class="kicker-num">04</span> Archive</p>
         <div class="section-head-row">
           <h2 id="archive-h" class="display">设计档案</h2>
           <p class="section-desc">
@@ -234,7 +298,7 @@ const FOCUS = [
   <section class="section about-preview" id="about" aria-labelledby="about-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">04</span> About</p>
+        <p class="kicker"><span class="kicker-num">05</span> About</p>
         <div class="section-head-row">
           <h2 id="about-h" class="display">关于</h2>
           <p class="section-desc">
@@ -275,6 +339,13 @@ const FOCUS = [
               <em>四个项目均为独立设计与开发</em>
             </p>
           </div>
+          <div class="fact-row">
+            <span class="fr-label">游戏</span>
+            <p>
+              {GAME_GENRE_COUNT} 个品类 · {GAME_TOTAL_TITLES} 款游戏 · 约 {totalGameHours} 小时有记录游玩
+              <em>4 条长期线索，完整目录见游戏经历</em>
+            </p>
+          </div>
         </div>
       </div>
 
@@ -290,23 +361,12 @@ const FOCUS = [
         }
       </div>
 
-      <div class="games-strip" data-reveal>
-        {
-          GAMES_BRIEF.map((g) => (
-            <div>
-              <h3>{g.title}</h3>
-              <span class="games-text">{g.text}</span>
-            </div>
-          ))
-        }
-      </div>
-
       <div class="about-more">
         <a class="arrow-link" href={href('/about/#internship')}>
           完整经历 <Icon name="arrow-right" size={15} />
         </a>
-        <a class="arrow-link" href={href('/about/#games')}>
-          完整游戏经验 <Icon name="arrow-right" size={15} />
+        <a class="arrow-link" href={href('/games/')}>
+          完整游戏经历 <Icon name="arrow-right" size={15} />
         </a>
       </div>
     </div>

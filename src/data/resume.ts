@@ -1,7 +1,6 @@
 export type ResumePoint = { label: string; text: string };
 export type ResumeGroup = { title: string; points: ResumePoint[] };
 export type SkillGroup = { title: string; brief: string; points: string[] };
-export type GameGroup = { title: string; items: string; note?: string };
 
 export const INTERNSHIP = {
   company: '腾讯光子工作室群',
@@ -132,38 +131,4 @@ export const SKILLS: SkillGroup[] = [
       '在资源、优先级或实现条件变化时评估对关键路径的影响，调整排期与交付边界，保证关键成果按阶段落地。',
     ],
   },
-];
-
-export const GAMES: GameGroup[] = [
-  {
-    title: '主机端',
-    note: '通关 / 深度体验',
-    items:
-      '通关《塞尔达传说：旷野之息》《荒野大镖客 2》《最后生还者 1/2》《影之刃零》《赛博朋克 2077》《底特律：变人》《遗迹 1/2》《黑神话：悟空》；深度体验《塞尔达传说：王国之泪》《死亡搁浅 2》《潜水员戴夫》《只狼》《星露谷物语》《我的世界》。',
-  },
-  {
-    title: '合作类',
-    note: '深度游玩 / 通关',
-    items:
-      '深度游玩《双人成行》《双影奇境》《胡闹厨房》；通关《Big Walk》《PEAK》《渔力全开》。',
-  },
-  {
-    title: 'PC 端',
-    note: '时长与段位',
-    items:
-      '绝区零（游玩 1–2 月）、无畏契约（1100h，超凡）、CSGO（300h）、云顶之弈（500h）、英雄联盟（100h）、永劫无间（100h）、战地 1/5（300h）、PUBG（200h）、三角洲行动（50h）。',
-  },
-  {
-    title: '移动端',
-    note: '时长与段位',
-    items:
-      '金铲铲之战（2000h，多赛季宗师）、王者荣耀（2000h，对抗路最高 54 段）、原神（500h）、明日之后（2000h，多区服深玩）、英雄联盟手游（500h+，多国省标英雄）。',
-  },
-];
-
-export const GAMES_BRIEF = [
-  { title: '主机端', text: '通关《塞尔达传说：旷野之息》《荒野大镖客 2》《最后生还者 1/2》《黑神话：悟空》等；深度体验《王国之泪》《死亡搁浅 2》《只狼》《星露谷物语》等。' },
-  { title: '合作类', text: '深度游玩《双人成行》《双影奇境》《胡闹厨房》；通关《Big Walk》《PEAK》《渔力全开》。' },
-  { title: 'PC 端', text: '无畏契约 1100h（超凡）、云顶之弈 500h、CSGO 300h、战地 1/5 300h、PUBG 200h 等。' },
-  { title: '移动端', text: '金铲铲之战 2000h（多赛季宗师）、王者荣耀 2000h（对抗路最高 54 段）、明日之后 2000h 等。' },
 ];

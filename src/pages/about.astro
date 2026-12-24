@@ -6,14 +6,21 @@ import {
   INTERNSHIP,
   EDUCATION,
   SKILLS,
-  GAMES,
 } from '../data/resume';
+import {
+  GAME_GENRE_COUNT,
+  GAME_READINGS,
+  GAME_TOTAL_HOURS,
+  GAME_TOTAL_TITLES,
+} from '../data/games';
 import { href } from '../utils/url';
+
+const totalGameHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
 ---
 
 <Base
   title="关于"
-  description="关于李京涛：腾讯光子工作室群实习经历、能力与工具、游戏经验、教育背景与联系方式。"
+  description="关于李京涛：腾讯光子工作室群实习经历、能力与工具、游戏经历、教育背景与联系方式。"
   current="about"
   motion
 >
@@ -22,7 +29,7 @@ import { href } from '../utils/url';
     <h1 class="page-title">关于</h1>
     <div class="about-head-row">
       <p class="page-sub">
-        计算机科学与技术专业在读。做过四个独立游戏项目，参与过 AI 原生 RPG 的 NPC 系统与界面设计，也写下 18 份设计文档与游戏拆解。这里记录经历、常用的工具和一些游戏经验。
+        计算机科学与技术专业在读。做过四个独立游戏项目，参与过 AI 原生 RPG 的 NPC 系统与界面设计，也写下 18 份设计文档与游戏拆解。这里记录经历、常用的工具，以及一份游戏经历档案。
       </p>
       <a class="btn btn-ghost btn-sm" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
         履历 PDF <Icon name="download" size={15} />
@@ -34,7 +41,7 @@ import { href } from '../utils/url';
     <nav class="side-nav" aria-label="页面目录">
       <a href="#internship">经历</a>
       <a href="#skills">能力与工具</a>
-      <a href="#games">游戏经验</a>
+      <a href="#games">游戏经历</a>
       <a href="#education">教育</a>
       <a href="#contact">联系</a>
     </nav>
@@ -74,18 +81,27 @@ import { href } from '../utils/url';
       </section>
 
       <section class="resume-block" id="games" aria-labelledby="resume-games-h">
-        <h2 id="resume-games-h">游戏经验</h2>
-        {
-          GAMES.map((g) => (
-            <div class="games-block">
-              <h3>
-                {g.title}
-                {g.note && <span>{g.note}</span>}
-              </h3>
-              <p>{g.items}</p>
-            </div>
-          ))
-        }
+        <h2 id="resume-games-h">游戏经历</h2>
+        <div class="about-games-summary">
+          <p>
+            完整目录已整理为独立页面：<strong>{GAME_GENRE_COUNT} 个品类、{GAME_TOTAL_TITLES} 款游戏，约 {totalGameHours} 小时有记录游玩</strong>。这里保留四条阅读线索，完整的时长、段位、完成度和关联作品放在游戏经历页。
+          </p>
+        </div>
+        <div class="about-games-list">
+          {
+            GAME_READINGS.map((r) => (
+              <article class="about-games-item">
+                <h3>{r.no} · {r.title}</h3>
+                <p>{r.text}</p>
+              </article>
+            ))
+          }
+        </div>
+        <div class="about-games-cta">
+          <a class="btn btn-ghost btn-sm" href={href('/games/')}>
+            查看完整游戏经历 <Icon name="arrow-up-right" size={15} />
+          </a>
+        </div>
       </section>
 
       <section class="resume-block" id="education" aria-labelledby="resume-edu-h">

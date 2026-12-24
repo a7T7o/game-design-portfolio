@@ -4,6 +4,7 @@ import '@fontsource-variable/noto-serif-sc';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
+import '../styles/games.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { SITE } from '../data/site';
@@ -12,7 +13,7 @@ import { canonical, href } from '../utils/url';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'work' | 'archive' | 'about' | '404';
+  current?: 'home' | 'work' | 'games' | 'archive' | 'about' | '404';
   motion?: boolean;
   noindex?: boolean;
 }

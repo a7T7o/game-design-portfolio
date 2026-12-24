@@ -9,25 +9,28 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `/` | 首页：姓名与方向、四个项目入口、精选作品、设计档案专题、关于、联系 |
+| `/` | 首页：姓名与方向、四个项目入口、精选作品、游戏经历预览、设计档案专题、关于、联系 |
 | `/work/xunshengzhe/` | 循声者（UE5.8 第三人称战斗解谜 Demo） |
 | `/work/quanyuanneigui/` | 全员内鬼（UE5 第三人称办公室潜入解谜 Demo） |
 | `/work/chalu/` | 最后一帧·岔路（AIGC 互动影游 Demo） |
 | `/work/sunset/` | Sunset（Unity 6 2D 像素生活模拟 RPG Demo） |
+| `/games/` | 游戏经历：13 个品类、49 款游戏、约 12,595 小时有记录游玩，含四条阅读线索与完整目录 |
 | `/archive/` | 18 份设计文档与游戏拆解 PDF 归档（可筛选、可打开、可下载） |
-| `/about/` | 关于：经历、能力与工具、游戏经验、教育、联系，附履历 PDF 下载 |
+| `/about/` | 关于：经历、能力与工具、游戏经历、教育、联系，附履历 PDF 下载 |
 | `/resume/` | 跳转到 `/about/` 的兼容页 |
 | `/404.html` | 自定义 404 页 |
 
 ## 内容来源
 
 - 经历与教育：个人履历，公开副本位于 `public/files/resume/li-jingtao-resume.pdf`。
+- 履历 PDF：站内公开副本的游戏经历段落已同步到当前口径（13 个品类 / 49 款），避免与 `/games/` 页面和关于页冲突。
 - 四个项目：内容取自履历 V12 的项目段落；各自的设计文档、源码与版本在独立仓库中维护：
   - https://github.com/a7T7o/xunshengzhe
   - https://github.com/a7T7o/quanyuanneigui
   - https://github.com/a7T7o/chalu
   - https://github.com/a7T7o/Sunset
 - 设计文档与拆解案：18 份 PDF 的公开副本位于 `public/files/design/` 与 `public/files/analysis/`；公开副本已移除本机路径链接与内部措辞，源文件未改动。
+- 游戏经历：完整目录与阅读线索位于 `src/data/games.ts`，按 13 个品类、49 款游戏整理；游戏与站内拆解、项目的关系在页面中直接内链。旧版“按平台分类”的简历式游戏列表已从站内移除。
 - 项目图片：位于 `public/media/<slug>/`，均为项目真实画面或设计文档配图；图注标明画面性质。
 
 ## 目录结构
@@ -44,9 +47,9 @@
 │  ├─ components/       # 页眉、页脚、图标
 │  ├─ data/             # 站点、项目、归档、经历数据
 │  ├─ layouts/          # Base.astro
-│  ├─ pages/            # 首页 / 作品详情 / 设计档案 / 关于 / 404
+│  ├─ pages/            # 首页 / 作品详情 / 游戏经历 / 设计档案 / 关于 / 404
 │  ├─ scripts/          # motion.js（GSAP + ScrollTrigger）
-│  ├─ styles/           # tokens.css / base.css / components.css
+│  ├─ styles/           # tokens.css / base.css / components.css / games.css
 │  └─ utils/            # url.ts（base 路径工具）
 └─ .github/workflows/deploy.yml
 ```

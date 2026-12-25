@@ -1,14 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import PageToc from '../components/PageToc.astro';
 import VideoDialog from '../components/VideoDialog.astro';
 import { SITE } from '../data/site';
 import { PROJECTS } from '../data/projects';
-import {
-  INTERNSHIP,
-  SKILLS,
-  EDUCATION,
-} from '../data/resume';
+import { INTERNSHIP, SKILLS, EDUCATION } from '../data/resume';
 import {
   GAME_DEEP_GAMES,
   GAME_GENRE_COUNT,
@@ -49,9 +46,19 @@ const FOCUS = [
   { no: '03', name: 'AI NPC', desc: '记忆、日程与行为' },
   { no: '04', name: '引擎与原型', desc: 'UE5 / Unity / 可玩验证' },
 ];
+
+const TOC_ITEMS = [
+  { id: 'work', num: '01', label: '精选项目' },
+  { id: 'games', num: '02', label: '游戏经历' },
+  { id: 'archive', num: '03', label: '设计档案' },
+  { id: 'about', num: '04', label: '关于' },
+  { id: 'contact', num: '05', label: '联系' },
+];
 ---
 
 <Base title={SITE.title} description={SITE.description} current="home" motion>
+  <PageToc items={TOC_ITEMS} />
+
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-bg" aria-hidden="true"></div>
 
@@ -72,44 +79,54 @@ const FOCUS = [
 
       <div class="hero-side">
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
-        <div class="hero-actions" data-hero-item>
-          <a class="btn btn-primary" href="#work">浏览作品 <Icon name="arrow-down" size={16} /></a>
-          <a class="btn btn-ghost" href={href('/games/')}>
-            游戏经历 <span class="btn-count">{GAME_TOTAL_TITLES}</span>
-          </a>
-          <a class="btn btn-ghost" href={href('/archive/')}>
-            设计档案 <span class="btn-count">{ARCHIVE_TOTAL}</span>
-          </a>
-        </div>
         <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_TOTAL_TITLES} 款游戏 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
       </div>
     </div>
+  </section>
 
-    <div class="container hero-index" id="work" aria-labelledby="work-entries-title" data-gallery-root>
-      <div class="hero-index-head">
-        <h2 id="work-entries-title" class="mini-label"><span>01</span> 精选项目</h2>
-        <div class="hero-index-tools">
-          <span class="mini-note">独立设计与开发 · 按完成时间排序</span>
-          <button
-            class="carousel-toggle"
-            type="button"
-            data-gallery-toggle
-            aria-pressed="false"
-            aria-label="暂停项目封面自动轮播"
-          >
-            <span class="ct-icon ct-pause" aria-hidden="true"><Icon name="pause" size={11} /></span>
-            <span class="ct-icon ct-play" aria-hidden="true"><Icon name="play" size={11} /></span>
-            <span data-gallery-toggle-label>暂停轮播</span>
-          </button>
+  <section class="section home-projects" id="work" aria-labelledby="work-entries-title">
+    <div class="container hero-index" data-gallery-root>
+      <header class="section-head projects-head" data-reveal>
+        <p class="kicker"><span class="kicker-num">01</span> Selected Projects</p>
+        <div class="section-head-row projects-head-row">
+          <h2 id="work-entries-title" class="display projects-title">精选项目</h2>
+          <div class="projects-head-side">
+            <p class="section-desc">
+              四个独立设计与开发的项目。封面会自动切换，也可以用左右箭头、小条或滚轮翻看；点击封面放大当前项目，其余三个排在下方。
+            </p>
+            <div class="hero-index-tools">
+              <span class="mini-note">点击封面放大 · 滚轮切图 · 按完成时间排序</span>
+              <button
+                class="carousel-toggle"
+                type="button"
+                data-gallery-toggle
+                aria-pressed="false"
+                aria-label="暂停项目封面自动轮播"
+              >
+                <span class="ct-icon ct-pause" aria-hidden="true"><Icon name="pause" size={11} /></span>
+                <span class="ct-icon ct-play" aria-hidden="true"><Icon name="play" size={11} /></span>
+                <span data-gallery-toggle-label>暂停轮播</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-      <ol class="hero-cards">
+      </header>
+
+      <ol class="hero-cards" data-gallery-grid>
         {
           PROJECTS.map((p) => (
-            <li data-hero-card>
+            <li class="hero-card-item" data-hero-card data-slug={p.slug}>
               <article class="hero-card" style={`--proj:${p.accent}`}>
                 <div class="hero-card-stage">
-                  <a class="hero-card-media" href={href(`/work/${p.slug}/`)} aria-label={`查看项目详情：${p.name}`} data-gallery data-gallery-count={p.images.length}>
+                  <a
+                    class="hero-card-media"
+                    href={href(`/work/${p.slug}/`)}
+                    aria-label={`展开《${p.name}》查看大图`}
+                    aria-expanded="false"
+                    data-gallery
+                    data-gallery-count={p.images.length}
+                    data-expand-toggle
+                  >
                     {p.images.map((img, i) => (
                       <img
                         class:list={['hero-card-img', { 'is-active': i === 0 }]}
@@ -123,20 +140,62 @@ const FOCUS = [
                         decoding="async"
                       />
                     ))}
-                    <span class="hero-card-dots" aria-hidden="true">
-                      {p.images.map((_, i) => (
-                        <span class:list={['hero-dot', { 'is-active': i === 0 }]} data-gallery-dot />
-                      ))}
-                    </span>
                     {p.video && (
                       <span class="hero-card-badge" aria-hidden="true">
                         <Icon name="play" size={10} />
                         {p.video.duration}
                       </span>
                     )}
+                    {p.playUrl && (
+                      <span class="hero-card-badge hero-card-badge-play" aria-hidden="true">
+                        <Icon name="play" size={10} />
+                        可玩
+                      </span>
+                    )}
                   </a>
+
+                  <button
+                    type="button"
+                    class="gallery-arrow gallery-prev"
+                    data-gallery-prev
+                    aria-label={`上一张：${p.name}`}
+                  >
+                    <Icon name="chevron-left" size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    class="gallery-arrow gallery-next"
+                    data-gallery-next
+                    aria-label={`下一张：${p.name}`}
+                  >
+                    <Icon name="chevron-right" size={17} />
+                  </button>
+
+                  <div class="hero-card-dots" data-gallery-dots role="group" aria-label={`${p.name} 图片切换`}>
+                    {p.images.map((_, i) => (
+                      <button
+                        type="button"
+                        class:list={['hero-dot', { 'is-active': i === 0 }]}
+                        data-gallery-dot
+                        aria-label={`第 ${i + 1} 张，共 ${p.images.length} 张`}
+                        aria-pressed={i === 0 ? 'true' : 'false'}
+                      />
+                    ))}
+                  </div>
+
                   <div class="hero-card-actions">
-                    {p.video && (
+                    {p.playUrl ? (
+                      <a
+                        class="card-action card-action-video card-action-play"
+                        href={p.playUrl}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={`直接游玩《${p.name}》（新标签打开，${p.playNote ?? '建议桌面端体验'}）`}
+                      >
+                        <Icon name="play" size={11} />
+                        <span>直接游玩</span>
+                      </a>
+                    ) : p.video ? (
                       <a
                         class="card-action card-action-video"
                         href={href(p.video.src)}
@@ -146,129 +205,76 @@ const FOCUS = [
                         data-video-title={p.name}
                         data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
                         data-video-full={href(`/work/${p.slug}/#demo-video`)}
+                        data-video-source-rate={p.video.sourceRate}
                         aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
                       >
                         <Icon name="play" size={11} />
                         <span>观看视频</span>
                       </a>
-                    )}
+                    ) : null}
                     <a class="card-action card-action-detail" href={href(`/work/${p.slug}/`)}>
                       <span>查看详情</span>
                       <Icon name="arrow-right" size={13} />
                     </a>
                   </div>
                 </div>
-                <a class="hero-card-body" href={href(`/work/${p.slug}/`)} aria-label={`查看项目详情：${p.name}`}>
-                  <span class="hero-card-meta">
-                    <span class="hero-card-index">{p.index}</span>
-                    <span>{p.periodShort}</span>
-                  </span>
-                  <span class="hero-card-title">
-                    {p.name}
-                    <span class="hero-card-arrow" aria-hidden="true">
-                      <Icon name="arrow-up-right" size={14} />
+
+                <div class="hero-card-body">
+                  <a class="hero-card-body-main" href={href(`/work/${p.slug}/`)} aria-label={`查看项目详情：${p.name}`}>
+                    <span class="hero-card-meta">
+                      <span class="hero-card-index">{p.index}</span>
+                      <span>{p.periodShort}</span>
                     </span>
-                  </span>
-                  <span class="hero-card-sub">{p.typeShort}</span>
-                </a>
+                    <span class="hero-card-title">
+                      {p.name}
+                      <span class="hero-card-arrow" aria-hidden="true">
+                        <Icon name="arrow-up-right" size={14} />
+                      </span>
+                    </span>
+                    <span class="hero-card-sub">{p.typeShort}</span>
+                  </a>
+                  <button type="button" class="hero-card-collapse" data-collapse-card hidden>
+                    <Icon name="x" size={13} />
+                    <span>收起</span>
+                  </button>
+                </div>
+
+                <div class="hero-card-rich" data-card-rich hidden>
+                  <div class="hero-card-rich-copy">
+                    <p class="hero-card-rich-summary">{p.summary}</p>
+                    <ul class="hero-card-rich-tags" aria-label="关键词">
+                      {p.tags.map((t) => <li>{t}</li>)}
+                    </ul>
+                  </div>
+                  <dl class="hero-card-facts">
+                    <div class="hero-card-fact">
+                      <dt>核心玩法</dt>
+                      <dd>{p.coreGameplay}</dd>
+                    </div>
+                    {p.groups[0]?.points.slice(0, 2).map((pt) => (
+                      <div class="hero-card-fact">
+                        <dt>{pt.label}</dt>
+                        <dd>{pt.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
               </article>
             </li>
           ))
         }
       </ol>
     </div>
-  </section>
 
-  <section class="focus-strip" aria-label="关注方向">
-    <div class="container focus-grid">
-      {
-        FOCUS.map((f) => (
-          <div class="focus-item">
-            <span class="focus-no">{f.no}</span>
-            <span class="focus-name">{f.name}</span>
-            <span class="focus-desc">{f.desc}</span>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="section works" id="works" aria-labelledby="works-h">
-    <div class="container">
-      <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">02</span> Selected Works</p>
-        <div class="section-head-row">
-          <h2 id="works-h" class="display">做过的游戏</h2>
-          <p class="section-desc">
-            四个项目均由我独立设计与开发，覆盖 UE5 战斗解谜与潜入解谜、AIGC 互动影游和 Unity 生活模拟 RPG。每个项目保留真实画面、设计摘要与独立仓库入口。
-          </p>
-        </div>
-      </header>
-
-      <div class="works-list">
+    <div class="focus-strip" aria-label="关注方向">
+      <div class="container focus-grid">
         {
-          PROJECTS.map((p, i) => (
-            <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
-              <a
-                class="work-entry-media"
-                href={href(`/work/${p.slug}/`)}
-                aria-label={`查看项目：${p.name}`}
-              >
-                <figure class="work-entry-main">
-                  <img
-                    src={href(p.images[0].file)}
-                    alt={p.images[0].alt}
-                    width={p.images[0].width}
-                    height={p.images[0].height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  {p.video && (
-                    <span class="media-badge">
-                      <Icon name="play" size={11} />
-                      {p.video.duration}
-                    </span>
-                  )}
-                </figure>
-              </a>
-
-              <div class="work-entry-body">
-                <div class="work-entry-meta">
-                  <span class="work-entry-index">{p.index}</span>
-                  <span>{p.period}</span>
-                </div>
-                <h3 class="work-entry-title">
-                  <a href={href(`/work/${p.slug}/`)}>{p.name}</a>
-                </h3>
-                <span class="work-entry-type">{p.typeLine}</span>
-                <p class="work-entry-summary">{p.summary}</p>
-                <ul class="work-entry-tags">
-                  {p.tags.map((t) => <li class="tag">{t}</li>)}
-                </ul>
-                <div class="work-entry-actions">
-                  {p.video && (
-                    <a
-                      class="btn btn-primary btn-sm"
-                      href={href(p.video.src)}
-                      data-video-open
-                      data-video-src={href(p.video.src)}
-                      data-video-poster={href(p.video.poster)}
-                      data-video-title={p.name}
-                      data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
-                      data-video-full={href(`/work/${p.slug}/#demo-video`)}
-                      aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
-                    >
-                      <Icon name="play" size={12} />
-                      <span>观看视频</span>
-                    </a>
-                  )}
-                  <a class="text-link" href={href(`/work/${p.slug}/`)}>
-                    <span>查看详情</span>
-                    <span class="tl-circle" aria-hidden="true"><Icon name="arrow-right" size={15} /></span>
-                  </a>
-                </div>
-              </div>
-            </article>
+          FOCUS.map((f) => (
+            <div class="focus-item">
+              <span class="focus-no">{f.no}</span>
+              <span class="focus-name">{f.name}</span>
+              <span class="focus-desc">{f.desc}</span>
+            </div>
           ))
         }
       </div>
@@ -278,7 +284,7 @@ const FOCUS = [
   <section class="section home-games" id="games" aria-labelledby="home-games-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">03</span> Play Log</p>
+        <p class="kicker"><span class="kicker-num">02</span> Play Log</p>
         <div class="section-head-row">
           <h2 id="home-games-h" class="display">游戏经历</h2>
           <p class="section-desc">
@@ -328,10 +334,10 @@ const FOCUS = [
     </div>
   </section>
 
-  <section class="section archive-preview" aria-labelledby="archive-h">
+  <section class="section archive-preview" id="archive" aria-labelledby="archive-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">04</span> Archive</p>
+        <p class="kicker"><span class="kicker-num">03</span> Archive</p>
         <div class="section-head-row">
           <h2 id="archive-h" class="display">设计档案</h2>
           <p class="section-desc">
@@ -375,7 +381,7 @@ const FOCUS = [
   <section class="section about-preview" id="about" aria-labelledby="about-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">05</span> About</p>
+        <p class="kicker"><span class="kicker-num">04</span> About</p>
         <div class="section-head-row">
           <h2 id="about-h" class="display">关于</h2>
           <p class="section-desc">

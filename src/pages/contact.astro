@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ReturnHome from '../components/ReturnHome.astro';
+import { SITE } from '../data/site';
+import { href } from '../utils/url';
+---
+
+<Base
+  title="联系"
+  description="联系李京涛：邮箱、电话 / 微信与 GitHub。"
+  current="contact"
+  motion
+>
+  <div class="contact-page">
+    <div class="container">
+      <header class="page-head">
+        <div class="page-topline">
+          <p class="kicker"><span class="kicker-num">Contact</span> Get in Touch</p>
+          <ReturnHome />
+        </div>
+        <h1 class="page-title">联系</h1>
+        <p class="contact-lead">
+          想聊项目、游戏设计、交互或 AI 相关的东西，欢迎直接发邮件。电话与微信同号，也可以从 GitHub 看代码和提交记录。
+        </p>
+      </header>
+
+      <div class="contact-cards">
+        <a class="contact-card is-wide" href={`mailto:${SITE.email}`}>
+          <span class="contact-card-label">邮箱 · 优先</span>
+          <span class="contact-card-value">
+            {SITE.email}
+            <Icon name="arrow-up-right" size={22} />
+          </span>
+          <span class="contact-card-note">合作、交流或项目相关的事情，发邮件最快。</span>
+        </a>
+
+        <a class="contact-card" href={`tel:${SITE.phone}`}>
+          <span class="contact-card-label">{SITE.phoneLabel}</span>
+          <span class="contact-card-value">
+            {SITE.phone}
+            <Icon name="phone" size={20} />
+          </span>
+          <span class="contact-card-note">电话与微信同号，联系前可先发一条邮件说明来意。</span>
+        </a>
+
+        <a class="contact-card" href={SITE.github} target="_blank" rel="noopener">
+          <span class="contact-card-label">GitHub</span>
+          <span class="contact-card-value">
+            {SITE.githubLabel}
+            <Icon name="github" size={20} />
+          </span>
+          <span class="contact-card-note">四个项目的源码、Release 与独立项目页都挂在这里。</span>
+        </a>
+
+        <a class="contact-card is-wide" href={href('/works/')}>
+          <span class="contact-card-label">先看看作品</span>
+          <span class="contact-card-value">
+            四个项目总览
+            <Icon name="arrow-right" size={22} />
+          </span>
+          <span class="contact-card-note">循声者、全员内鬼、最后一帧·岔路、Sunset，包含演示视频、真实画面与设计摘要。</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>

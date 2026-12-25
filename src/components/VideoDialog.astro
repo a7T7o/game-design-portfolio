@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro';
+
+const RATES = ['1', '1.25', '1.5', '2', '2.5'];
 ---
 
 <dialog class="video-dialog" data-video-dialog aria-labelledby="video-dialog-title">
@@ -15,6 +17,23 @@ import Icon from './Icon.astro';
     </header>
     <div class="video-dialog-frame">
       <video controls playsinline preload="metadata" data-video-player></video>
+    </div>
+    <div class="video-speed-row">
+      <span class="video-speed-label">播放速度</span>
+      <div class="video-speed" data-video-speed role="group" aria-label="播放速度">
+        {
+          RATES.map((rate, index) => (
+            <button
+              type="button"
+              data-rate={rate}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {rate}×
+            </button>
+          ))
+        }
+      </div>
+      <span class="video-speed-note" data-video-rate-note>片源 1×</span>
     </div>
     <footer class="video-dialog-foot">
       <span data-video-meta></span>

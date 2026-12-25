@@ -3,7 +3,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const html = document.documentElement;
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ---------- Header state & scroll progress ---------- */
 const header = document.querySelector('[data-header]');
@@ -108,111 +107,98 @@ if (!reduce) {
   if (progress) progress.style.display = 'none';
 }
 
-/* ---------- Custom cursor: dot + trailing ring, no labels ---------- */
-const cursor = document.querySelector('[data-cursor]');
-if (cursor && finePointer && !reduce) {
-  const dot = cursor.querySelector('.cursor-dot');
-  const ring = cursor.querySelector('.cursor-ring');
-  if (dot && ring) {
-    html.classList.add('has-cursor');
+/* ---------- Speed control helpers ---------- */
+const SPEED_RATES = [1, 1.25, 1.5, 2, 2.5];
 
-    const dx = gsap.quickTo(dot, 'x', { duration: 0.06, ease: 'power2.out' });
-    const dy = gsap.quickTo(dot, 'y', { duration: 0.06, ease: 'power2.out' });
-    const rx = gsap.quickTo(ring, 'x', { duration: 0.36, ease: 'power3.out' });
-    const ry = gsap.quickTo(ring, 'y', { duration: 0.36, ease: 'power3.out' });
+function createSpeedRow(sourceRate) {
+  const row = document.createElement('div');
+  row.className = 'work-video-speed-row video-speed-row';
 
-    let shown = false;
-    let hovered = false;
-    let pressed = false;
+  const label = document.createElement('span');
+  label.className = 'video-speed-label';
+  label.textContent = '播放速度';
 
-    const syncScale = () => {
-      const ringScale = pressed ? (hovered ? 1.25 : 0.84) : hovered ? 1.42 : 1;
-      const dotScale = pressed ? 0.7 : hovered ? 0.58 : 1;
-      gsap.to(ring, { scale: ringScale, duration: 0.3, ease: 'power3.out', overwrite: 'auto' });
-      gsap.to(dot, { scale: dotScale, duration: 0.3, ease: 'power3.out', overwrite: 'auto' });
-    };
+  const group = document.createElement('div');
+  group.className = 'video-speed';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', '播放速度');
 
-    window.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerType === 'touch') return;
-        if (!shown) {
-          shown = true;
-          cursor.classList.add('is-on');
-          gsap.to(cursor, { opacity: 1, duration: 0.18 });
-        }
-        dx(event.clientX);
-        dy(event.clientY);
-        rx(event.clientX);
-        ry(event.clientY);
-      },
-      { passive: true },
-    );
+  SPEED_RATES.forEach((rate, index) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.rate = String(rate);
+    btn.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+    btn.textContent = `${rate}×`;
+    group.appendChild(btn);
+  });
 
-    document.addEventListener('pointerover', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      const next = Boolean(target && target.closest('a, button, summary, [data-cursor]'));
-      if (next !== hovered) {
-        hovered = next;
-        cursor.classList.toggle('is-hover', hovered);
-        syncScale();
-      }
+  const note = document.createElement('span');
+  note.className = 'video-speed-note';
+  note.textContent = `片源 ${sourceRate || '1×'}`;
+
+  row.append(label, group, note);
+  return row;
+}
+
+function wireSpeedControl(bar, video) {
+  const buttons = Array.from(bar.querySelectorAll('[data-rate]'));
+  const setRate = (rate) => {
+    const value = Number(rate) || 1;
+    video.defaultPlaybackRate = value;
+    video.playbackRate = value;
+    if ('preservesPitch' in video) video.preservesPitch = true;
+    buttons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.rate) === value));
     });
-
-    window.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (event.pointerType === 'touch') return;
-        pressed = true;
-        syncScale();
-      },
-      { passive: true },
-    );
-
-    window.addEventListener(
-      'pointerup',
-      () => {
-        if (!pressed) return;
-        pressed = false;
-        syncScale();
-      },
-      { passive: true },
-    );
-
-    document.addEventListener('mouseleave', () => {
-      gsap.to(cursor, { opacity: 0, duration: 0.2 });
-      shown = false;
-    });
-  }
+  };
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => setRate(btn.dataset.rate));
+  });
+  setRate(1);
+  return { setRate };
 }
 
 /* ---------- Homepage project cover carousel ---------- */
 const galleryRoot = document.querySelector('[data-gallery-root]');
-if (galleryRoot && !reduce) {
-  const galleries = Array.from(document.querySelectorAll('.hero-card [data-gallery]')).filter(
-    (gallery) => gallery.querySelectorAll('.hero-card-img').length > 1,
-  );
-
-  if (galleries.length) {
-    const toggle = galleryRoot.querySelector('[data-gallery-toggle]');
-    const toggleLabel = toggle ? toggle.querySelector('[data-gallery-toggle-label]') : null;
-    const perSlide = 4400;
-    let globalPaused = false;
-
-    const states = galleries.map((gallery) => {
-      const card = gallery.closest('.hero-card');
+if (galleryRoot) {
+  const items = Array.from(galleryRoot.querySelectorAll('[data-hero-card]'));
+  const states = items
+    .map((item) => {
+      const card = item.querySelector('.hero-card');
+      const stage = item.querySelector('.hero-card-stage');
+      const gallery = item.querySelector('[data-gallery]');
+      const images = gallery ? Array.from(gallery.querySelectorAll('.hero-card-img')) : [];
+      if (!card || !stage || !gallery || images.length < 2) return null;
       return {
-        gallery,
+        item,
         card,
-        images: Array.from(gallery.querySelectorAll('.hero-card-img')),
-        dots: Array.from(gallery.querySelectorAll('[data-gallery-dot]')),
+        stage,
+        gallery,
+        images,
+        dots: Array.from(stage.querySelectorAll('[data-gallery-dot]')),
+        prev: stage.querySelector('[data-gallery-prev]'),
+        next: stage.querySelector('[data-gallery-next]'),
+        rich: card.querySelector('[data-card-rich]'),
+        collapse: card.querySelector('[data-collapse-card]'),
         index: 0,
         timer: 0,
         hovered: false,
         focusWithin: false,
         inView: true,
+        wheelAt: 0,
       };
-    });
+    })
+    .filter(Boolean);
+
+  if (states.length) {
+    const grid = galleryRoot.querySelector('[data-gallery-grid]');
+    const toggle = galleryRoot.querySelector('[data-gallery-toggle]');
+    const toggleLabel = toggle ? toggle.querySelector('[data-gallery-toggle-label]') : null;
+    const perSlide = 4400;
+    const manualHold = 6500;
+    const wheelGap = 420;
+    let globalPaused = false;
+    let expandedState = null;
 
     const paint = (state, nextIndex) => {
       const total = state.images.length;
@@ -223,7 +209,11 @@ if (galleryRoot && !reduce) {
         img.alt = active ? img.dataset.alt || '' : '';
         img.setAttribute('aria-hidden', active ? 'false' : 'true');
       });
-      state.dots.forEach((dot, i) => dot.classList.toggle('is-active', i === state.index));
+      state.dots.forEach((dot, i) => {
+        const active = i === state.index;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-pressed', String(active));
+      });
     };
 
     const clear = (state) => {
@@ -233,15 +223,18 @@ if (galleryRoot && !reduce) {
       }
     };
 
+    const clearAll = () => states.forEach(clear);
+
     const schedule = (state, delay = perSlide) => {
       clear(state);
       if (
+        reduce ||
         globalPaused ||
+        expandedState ||
         state.hovered ||
         state.focusWithin ||
         !state.inView ||
-        document.hidden ||
-        state.images.length < 2
+        document.hidden
       ) {
         return;
       }
@@ -251,43 +244,162 @@ if (galleryRoot && !reduce) {
       }, delay);
     };
 
+    const scheduleAll = (delay = perSlide) => {
+      states.forEach((state) => schedule(state, delay));
+    };
+
+    const stepTo = (state, nextIndex, delay = manualHold) => {
+      paint(state, nextIndex);
+      schedule(state, delay);
+    };
+
+    const stepBy = (state, delta) => {
+      stepTo(state, state.index + delta, manualHold);
+    };
+
+    const setExpandedUI = (state, on) => {
+      state.item.classList.toggle('is-expanded', on);
+      state.gallery.setAttribute('aria-expanded', String(on));
+      if (state.rich) {
+        state.rich.hidden = !on;
+        if (on) state.rich.removeAttribute('aria-hidden');
+        else state.rich.setAttribute('aria-hidden', 'true');
+      }
+      if (state.collapse) state.collapse.hidden = !on;
+    };
+
+    const collapseExpanded = (restoreFocus = false) => {
+      if (!expandedState) return;
+      const state = expandedState;
+      expandedState = null;
+      setExpandedUI(state, false);
+      if (grid) grid.classList.remove('has-expanded');
+      if (restoreFocus) state.gallery.focus({ preventScroll: true });
+      scheduleAll();
+    };
+
+    const expandState = (state) => {
+      if (expandedState === state) return;
+      if (expandedState) {
+        setExpandedUI(expandedState, false);
+      }
+      expandedState = state;
+      clearAll();
+      setExpandedUI(state, true);
+      if (grid) grid.classList.add('has-expanded');
+
+      window.requestAnimationFrame(() => {
+        const rect = state.item.getBoundingClientRect();
+        if (Math.abs(rect.top - 78) > 14) {
+          const top = window.scrollY + rect.top - 78;
+          window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      });
+    };
+
     states.forEach((state) => {
       paint(state, 0);
       schedule(state, perSlide + states.indexOf(state) * 850);
 
-      if (state.card) {
-        state.card.addEventListener('pointerenter', (event) => {
-          if (event.pointerType !== 'mouse') return;
-          state.hovered = true;
-          clear(state);
-        });
+      state.gallery.addEventListener('click', (event) => {
+        if (
+          event instanceof MouseEvent &&
+          (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        if (expandedState === state) collapseExpanded();
+        else expandState(state);
+      });
 
-        state.card.addEventListener('pointerleave', (event) => {
-          if (event.pointerType !== 'mouse') return;
-          state.hovered = false;
-          schedule(state);
-        });
+      if (state.collapse) {
+        state.collapse.addEventListener('click', () => collapseExpanded(true));
+      }
 
-        state.card.addEventListener('focusin', () => {
-          state.focusWithin = true;
-          clear(state);
+      if (state.prev) {
+        state.prev.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          stepBy(state, -1);
         });
+      }
+      if (state.next) {
+        state.next.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          stepBy(state, 1);
+        });
+      }
 
-        state.card.addEventListener('focusout', (event) => {
-          if (state.card && event.relatedTarget instanceof Node && state.card.contains(event.relatedTarget)) {
-            return;
-          }
-          state.focusWithin = false;
-          schedule(state);
+      state.dots.forEach((dot, i) => {
+        dot.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          stepTo(state, i, manualHold);
         });
+      });
+
+      state.stage.addEventListener(
+        'wheel',
+        (event) => {
+          if (event.ctrlKey) return;
+          const target = event.target instanceof Element ? event.target : null;
+          if (target && target.closest('.hero-card-actions')) return;
+          const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+          if (Math.abs(delta) < 4) return;
+          const dir = delta > 0 ? 1 : -1;
+          const next = state.index + dir;
+          if (next < 0 || next >= state.images.length) return;
+          event.preventDefault();
+          const now = performance.now();
+          if (now - state.wheelAt < wheelGap) return;
+          state.wheelAt = now;
+          stepTo(state, next, manualHold + 800);
+        },
+        { passive: false },
+      );
+
+      state.card.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        state.hovered = true;
+        clear(state);
+      });
+
+      state.card.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        state.hovered = false;
+        schedule(state);
+      });
+
+      state.card.addEventListener('focusin', () => {
+        state.focusWithin = true;
+        clear(state);
+      });
+
+      state.card.addEventListener('focusout', (event) => {
+        if (event.relatedTarget instanceof Node && state.card.contains(event.relatedTarget)) {
+          return;
+        }
+        state.focusWithin = false;
+        schedule(state);
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && expandedState) {
+        event.preventDefault();
+        const focusInside =
+          document.activeElement instanceof Node && expandedState.item.contains(document.activeElement);
+        collapseExpanded(focusInside);
       }
     });
 
     if ('IntersectionObserver' in window) {
-      const cardObserver = new IntersectionObserver(
+      const itemObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            const state = states.find((item) => item.card === entry.target);
+            const state = states.find((s) => s.item === entry.target);
             if (!state) return;
             if (entry.isIntersecting === state.inView) return;
             state.inView = entry.isIntersecting;
@@ -297,9 +409,7 @@ if (galleryRoot && !reduce) {
         },
         { threshold: 0.05 },
       );
-      states.forEach((state) => {
-        if (state.card) cardObserver.observe(state.card);
-      });
+      states.forEach((state) => itemObserver.observe(state.item));
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -312,21 +422,23 @@ if (galleryRoot && !reduce) {
     galleryRoot.classList.add('has-gallery');
 
     if (toggle) {
-      toggle.addEventListener('click', () => {
-        globalPaused = !globalPaused;
-        toggle.setAttribute('aria-pressed', String(globalPaused));
-        toggle.setAttribute('aria-label', globalPaused ? '继续项目封面自动轮播' : '暂停项目封面自动轮播');
-        if (toggleLabel) toggleLabel.textContent = globalPaused ? '继续轮播' : '暂停轮播';
-        states.forEach((state) => {
-          if (globalPaused) clear(state);
-          else schedule(state);
+      if (reduce) {
+        toggle.hidden = true;
+      } else {
+        toggle.addEventListener('click', () => {
+          globalPaused = !globalPaused;
+          toggle.setAttribute('aria-pressed', String(globalPaused));
+          toggle.setAttribute('aria-label', globalPaused ? '继续项目封面自动轮播' : '暂停项目封面自动轮播');
+          if (toggleLabel) toggleLabel.textContent = globalPaused ? '继续轮播' : '暂停轮播';
+          if (globalPaused) clearAll();
+          else scheduleAll();
         });
-      });
+      }
     }
   }
 }
 
-/* ---------- Video dialog (homepage) ---------- */
+/* ---------- Video dialog (homepage & works page) ---------- */
 const videoDialog = document.querySelector('[data-video-dialog]');
 if (videoDialog) {
   const player = videoDialog.querySelector('[data-video-player]');
@@ -334,6 +446,9 @@ if (videoDialog) {
   const meta = videoDialog.querySelector('[data-video-meta]');
   const fullLink = videoDialog.querySelector('[data-video-full]');
   const closeButton = videoDialog.querySelector('[data-video-close]');
+  const speedBar = videoDialog.querySelector('[data-video-speed]');
+  const rateNote = videoDialog.querySelector('[data-video-rate-note]');
+  const speed = speedBar && player ? wireSpeedControl(speedBar, player) : null;
   let lastTrigger = null;
 
   const closeDialog = () => {
@@ -372,6 +487,8 @@ if (videoDialog) {
       if (title) title.textContent = trigger.dataset.videoTitle || '演示视频';
       if (meta) meta.textContent = trigger.dataset.videoMeta || '';
       if (fullLink) fullLink.href = trigger.dataset.videoFull || '#work';
+      if (rateNote) rateNote.textContent = `片源 ${trigger.dataset.videoSourceRate || '1×'}`;
+      if (speed) speed.setRate(1);
       if (trigger.dataset.videoPoster) player.poster = trigger.dataset.videoPoster;
       player.src = trigger.dataset.videoSrc || '';
 
@@ -413,6 +530,9 @@ document.querySelectorAll('[data-inline-video]').forEach((link) => {
     video.autoplay = true;
     video.playsInline = true;
     video.preload = 'auto';
+
+    const sourceRate =
+      link instanceof HTMLElement ? link.dataset.videoSourceRate || '1×' : '1×';
     if (link instanceof HTMLElement) {
       video.poster = link.dataset.poster || '';
       video.src = link.dataset.src || link.getAttribute('href') || '';
@@ -420,7 +540,13 @@ document.querySelectorAll('[data-inline-video]').forEach((link) => {
     const label = link.getAttribute('aria-label');
     if (label) video.setAttribute('aria-label', label);
 
-    link.replaceWith(video);
+    const wrap = document.createElement('div');
+    wrap.className = 'work-video-wrap';
+    const speedRow = createSpeedRow(sourceRate);
+    wireSpeedControl(speedRow, video);
+    wrap.append(video, speedRow);
+
+    link.replaceWith(wrap);
     video.focus({ preventScroll: true });
     const promise = video.play();
     if (promise && typeof promise.catch === 'function') promise.catch(() => {});

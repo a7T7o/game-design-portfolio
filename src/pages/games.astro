@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ReturnHome from '../components/ReturnHome.astro';
 import {
   GAME_DEEP_GAMES,
   GAME_GENRES,
@@ -28,6 +29,7 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
   <div class="games-page">
     <section class="gp-hero" aria-labelledby="games-title">
       <div class="container">
+        <div class="games-return"><ReturnHome /></div>
         <div class="gp-hero-grid">
           <div>
             <p class="gp-kicker"><strong>03</strong> Play Log · 游戏经历</p>

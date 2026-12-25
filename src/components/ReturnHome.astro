@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+import { href } from '../utils/url';
+
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label = '返回主页', class: className = '' } = Astro.props;
+---
+
+<a class:list={['return-home', className]} href={href('/')}>
+  <Icon name="arrow-left" size={14} />
+  <span>{label}</span>
+</a>

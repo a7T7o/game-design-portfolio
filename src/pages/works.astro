@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ReturnHome from '../components/ReturnHome.astro';
+import VideoDialog from '../components/VideoDialog.astro';
+import { PROJECTS } from '../data/projects';
+import { href } from '../utils/url';
+---
+
+<Base
+  title="作品"
+  description="李京涛的四个独立项目：循声者、全员内鬼、最后一帧·岔路、Sunset。每个项目保留真实画面、设计摘要与独立仓库入口。"
+  current="works"
+  motion
+>
+  <div class="works-page">
+    <div class="container page-head">
+      <div class="page-topline">
+        <p class="kicker"><span class="kicker-num">Works</span> Four Independent Projects</p>
+        <ReturnHome />
+      </div>
+      <h1 class="page-title">作品</h1>
+      <p class="page-sub">
+        四个项目均由我独立设计与开发，覆盖 UE5 战斗解谜与潜入解谜、AIGC 互动影游和 Unity 生活模拟 RPG。每个项目保留真实画面、设计摘要与独立仓库入口。
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="works-list">
+        {
+          PROJECTS.map((p, i) => (
+            <article class:list={['work-entry', { 'is-flip': i % 2 === 1 }]} style={`--proj:${p.accent}`} data-reveal>
+              <a
+                class="work-entry-media"
+                href={href(`/work/${p.slug}/`)}
+                aria-label={`查看项目：${p.name}`}
+              >
+                <figure class="work-entry-main">
+                  <img
+                    src={href(p.images[0].file)}
+                    alt={p.images[0].alt}
+                    width={p.images[0].width}
+                    height={p.images[0].height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {p.video && (
+                    <span class="media-badge">
+                      <Icon name="play" size={11} />
+                      {p.video.duration}
+                    </span>
+                  )}
+                  {p.playUrl && (
+                    <span class="media-badge">
+                      <Icon name="play" size={11} />
+                      可玩
+                    </span>
+                  )}
+                </figure>
+              </a>
+
+              <div class="work-entry-body">
+                <div class="work-entry-meta">
+                  <span class="work-entry-index">{p.index}</span>
+                  <span>{p.period}</span>
+                </div>
+                <h2 class="work-entry-title">
+                  <a href={href(`/work/${p.slug}/`)}>{p.name}</a>
+                </h2>
+                <span class="work-entry-type">{p.typeLine}</span>
+                <p class="work-entry-summary">{p.summary}</p>
+                <ul class="work-entry-tags">
+                  {p.tags.map((t) => <li class="tag">{t}</li>)}
+                </ul>
+                <div class="work-entry-actions">
+                  {p.playUrl ? (
+                    <a
+                      class="btn btn-primary btn-sm"
+                      href={p.playUrl}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`直接游玩《${p.name}》（新标签打开）`}
+                    >
+                      <Icon name="play" size={12} />
+                      <span>直接游玩</span>
+                    </a>
+                  ) : p.video ? (
+                    <a
+                      class="btn btn-primary btn-sm"
+                      href={href(p.video.src)}
+                      data-video-open
+                      data-video-src={href(p.video.src)}
+                      data-video-poster={href(p.video.poster)}
+                      data-video-title={p.name}
+                      data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
+                      data-video-full={href(`/work/${p.slug}/#demo-video`)}
+                      data-video-source-rate={p.video.sourceRate}
+                      aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
+                    >
+                      <Icon name="play" size={12} />
+                      <span>观看视频</span>
+                    </a>
+                  ) : null}
+                  <a class="text-link" href={href(`/work/${p.slug}/`)}>
+                    <span>查看详情</span>
+                    <span class="tl-circle" aria-hidden="true"><Icon name="arrow-right" size={15} /></span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <VideoDialog />
+</Base>

@@ -30,6 +30,8 @@ export type ProjectVideo = {
   duration: string;
   label: string;
   note: string;
+  /** 片源本身的倍速：1× 或 2.5× */
+  sourceRate: '1×' | '2.5×';
 };
 
 export type Project = {
@@ -48,6 +50,9 @@ export type Project = {
   verification: DesignPoint[];
   images: ProjectImage[];
   video?: ProjectVideo;
+  /** 浏览器里可直接游玩的独立页面 */
+  playUrl?: string;
+  playNote?: string;
   accent: string;
   tags: string[];
   links: ProjectLink[];
@@ -141,6 +146,7 @@ export const PROJECTS: Project[] = [
       duration: '06:16',
       label: '完整流程演示',
       note: '自动回放 · 2.5 倍速',
+      sourceRate: '2.5×',
     },
     accent: '#8FD6B4',
     tags: ['战斗解谜', '传波路线', '跨区机关'],
@@ -251,6 +257,7 @@ export const PROJECTS: Project[] = [
       duration: '05:43',
       label: '完整主线演示',
       note: '完整主线 · 2.5 倍速',
+      sourceRate: '2.5×',
     },
     accent: '#FF9270',
     tags: ['潜入解谜', '目击质问', '日程编排'],
@@ -352,6 +359,8 @@ export const PROJECTS: Project[] = [
         nature: '设计文档配图',
       },
     ],
+    playUrl: 'https://a7t7o.github.io/chalu-play/',
+    playNote: '建议桌面端键鼠体验',
     accent: '#7FA8FF',
     tags: ['限时选择', '分支后果', 'AIGC 管线'],
     links: [
@@ -464,6 +473,7 @@ export const PROJECTS: Project[] = [
       duration: '02:17',
       label: '演示视频',
       note: '演示实录',
+      sourceRate: '1×',
     },
     accent: '#FFC46B',
     tags: ['生活模拟', '跨场景存档', '多 Agent 协作'],

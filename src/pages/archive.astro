@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ReturnHome from '../components/ReturnHome.astro';
 import {
   ARCHIVE_GROUPS,
   ARCHIVE_DISCLAIMER,
@@ -27,7 +28,10 @@ const analysisCount = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')?.sections
   motion
 >
   <div class="container page-head">
-    <p class="kicker"><span class="kicker-num">Archive</span> 18 PDFs · 264 Pages</p>
+    <div class="page-topline">
+      <p class="kicker"><span class="kicker-num">Archive</span> 18 PDFs · 264 Pages</p>
+      <ReturnHome />
+    </div>
     <h1 class="page-title">设计档案</h1>
     <p class="page-sub">{ARCHIVE_SUMMARY}</p>
     <div class="page-stats">

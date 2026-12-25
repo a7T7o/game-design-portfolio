@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ReturnHome from '../components/ReturnHome.astro';
 import { SITE } from '../data/site';
 import {
   INTERNSHIP,
@@ -25,7 +26,10 @@ const totalGameHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
   motion
 >
   <div class="container page-head about-head">
-    <p class="kicker"><span class="kicker-num">About</span> {SITE.latin}</p>
+    <div class="page-topline">
+      <p class="kicker"><span class="kicker-num">About</span> {SITE.latin}</p>
+      <ReturnHome />
+    </div>
     <h1 class="page-title">关于</h1>
     <div class="about-head-row">
       <p class="page-sub">

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import ReturnHome from '../../components/ReturnHome.astro';
 import { PROJECTS, nextProject, type Project } from '../../data/projects';
 import { href } from '../../utils/url';
 
@@ -31,11 +32,14 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
   <article class:list={['work-page', { 'has-video': Boolean(video) }]} style={`--proj:${project.accent}`} aria-labelledby="work-title">
     <header class="work-head">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑">
-          <a href={href('/#work')}>作品</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{project.name}</span>
-        </nav>
+        <div class="work-crumb-row">
+          <nav class="breadcrumb" aria-label="面包屑">
+            <a href={href('/works/')}>作品</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{project.name}</span>
+          </nav>
+          <ReturnHome />
+        </div>
 
         <div class="work-hero-grid">
           <div>
@@ -81,6 +85,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
                 data-inline-video
                 data-src={href(video.src)}
                 data-poster={href(video.poster)}
+                data-video-source-rate={video.sourceRate}
                 aria-label={`播放《${project.name}》${video.label}，时长 ${video.duration}`}
               >
                 <img
@@ -122,6 +127,18 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
               <dd>{project.role}</dd>
             </div>
           </dl>
+          {
+            project.playUrl && (
+              <a class="meta-play" href={project.playUrl} target="_blank" rel="noopener">
+                <span class="meta-play-icon" aria-hidden="true"><Icon name="play" size={14} /></span>
+                <span class="meta-play-text">
+                  <strong>直接游玩</strong>
+                  <small>{project.playNote ?? '在新标签页打开'}</small>
+                </span>
+                <Icon name="arrow-up-right" size={15} />
+              </a>
+            )
+          }
           <div class="meta-links">
             {
               project.links.map((l) => (
@@ -207,6 +224,14 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
           <p class="exits-note">项目源码、版本与试玩包在独立仓库维护；本页只做索引与摘要。</p>
           <div class="work-exits">
             {
+              project.playUrl && (
+                <a class="exit-card is-play" href={project.playUrl} target="_blank" rel="noopener">
+                  <span>在线试玩{project.playNote ? ` · ${project.playNote}` : ''}</span>
+                  <Icon name="play" size={16} />
+                </a>
+              )
+            }
+            {
               project.links.map((l) => (
                 <a class="exit-card" href={l.href} target="_blank" rel="noopener">
                   <span>{l.label}</span>
@@ -240,8 +265,11 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
         </a>
 
         <div class="back-row">
-          <a class="arrow-link" href={href('/#work')}>
-            <Icon name="arrow-left" size={16} /> 返回作品
+          <a class="arrow-link" href={href('/works/')}>
+            <Icon name="arrow-left" size={16} /> 返回全部作品
+          </a>
+          <a class="arrow-link" href={href('/')}>
+            <Icon name="arrow-left" size={16} /> 返回主页
           </a>
           <a class="arrow-link" href={href('/archive/')}>
             浏览设计档案 <Icon name="arrow-right" size={16} />

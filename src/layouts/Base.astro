@@ -13,7 +13,7 @@ import { canonical, href } from '../utils/url';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'work' | 'games' | 'archive' | 'about' | '404';
+  current?: 'home' | 'work' | 'works' | 'games' | 'archive' | 'about' | 'contact' | '404';
   motion?: boolean;
   noindex?: boolean;
 }
@@ -64,10 +64,6 @@ const canonicalUrl = canonical(pathname);
       <slot />
     </main>
     <SiteFooter />
-    <div class="cursor" aria-hidden="true" data-cursor>
-      <div class="cursor-dot"></div>
-      <div class="cursor-ring"></div>
-    </div>
     {motion && <script>import '../scripts/motion.js';</script>}
   </body>
 </html>

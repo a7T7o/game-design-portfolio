@@ -1,0 +1,86 @@
+---
+interface TocItem {
+  id: string;
+  num: string;
+  label: string;
+}
+
+interface Props {
+  items: TocItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="page-toc" aria-label="当前页章节" data-page-toc>
+  <span class="toc-cap" aria-hidden="true">目录</span>
+  <div class="toc-list">
+    {
+      items.map((item, i) => (
+        <a
+          class:list={['toc-link', { 'is-active': i === 0 }]}
+          href={`#${item.id}`}
+          data-toc-link
+          data-title={item.label}
+          aria-current={i === 0 ? 'location' : undefined}
+        >
+          <span class="toc-num">{item.num}</span>
+          <span class="toc-name">{item.label}</span>
+        </a>
+      ))
+    }
+  </div>
+</nav>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  if (links.length) {
+    const sections = links
+      .map((link) => {
+        const id = (link.getAttribute('href') || '').slice(1);
+        return { link, el: id ? document.getElementById(id) : null };
+      })
+      .filter((entry) => entry.el);
+
+    let activeIndex = -1;
+    let ticking = false;
+
+    function setActive(index: number) {
+      if (index === activeIndex) return;
+      activeIndex = index;
+      sections.forEach((entry, i) => {
+        const on = i === index;
+        entry.link.classList.toggle('is-active', on);
+        if (on) entry.link.setAttribute('aria-current', 'location');
+        else entry.link.removeAttribute('aria-current');
+      });
+    }
+
+    function update() {
+      ticking = false;
+      if (!sections.length) return;
+      const marker = window.scrollY + window.innerHeight * 0.34;
+      let index = 0;
+      sections.forEach((entry, i) => {
+        const el = entry.el as HTMLElement;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) index = i;
+      });
+      const doc = document.documentElement;
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
+        index = sections.length - 1;
+      }
+      setActive(index);
+    }
+
+    function requestUpdate() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    update();
+  }
+</script>

@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="video-dialog" data-video-dialog aria-labelledby="video-dialog-title">
+  <div class="video-dialog-panel">
+    <header class="video-dialog-head">
+      <div>
+        <p class="video-dialog-kicker">演示视频</p>
+        <h2 id="video-dialog-title" data-video-title>演示视频</h2>
+      </div>
+      <button type="button" class="video-dialog-close" data-video-close aria-label="关闭视频">
+        <Icon name="x" size={18} />
+      </button>
+    </header>
+    <div class="video-dialog-frame">
+      <video controls playsinline preload="metadata" data-video-player></video>
+    </div>
+    <footer class="video-dialog-foot">
+      <span data-video-meta></span>
+      <a class="video-dialog-link" data-video-full href="#work">
+        查看项目详情 <Icon name="arrow-up-right" size={13} />
+      </a>
+    </footer>
+  </div>
+</dialog>

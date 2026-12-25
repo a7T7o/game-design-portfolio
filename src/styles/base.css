@@ -808,8 +808,13 @@ html.js-motion [data-reveal].is-in {
 
   .work-cover img,
   .hero-card-media img,
-  .work-entry-main img {
+  .work-entry-main img,
+  .work-video-poster img {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .video-dialog[open] {
     animation: none !important;
   }
 }

@@ -24,6 +24,14 @@ export type ProjectImage = {
   nature: '实机画面' | '设计文档配图';
 };
 
+export type ProjectVideo = {
+  src: string;
+  poster: string;
+  duration: string;
+  label: string;
+  note: string;
+};
+
 export type Project = {
   slug: string;
   index: string;
@@ -39,6 +47,7 @@ export type Project = {
   groups: DesignGroup[];
   verification: DesignPoint[];
   images: ProjectImage[];
+  video?: ProjectVideo;
   accent: string;
   tags: string[];
   links: ProjectLink[];
@@ -126,6 +135,13 @@ export const PROJECTS: Project[] = [
         nature: '实机画面',
       },
     ],
+    video: {
+      src: 'media/video/xunshengzhe.mp4',
+      poster: 'media/xunshengzhe/01.webp',
+      duration: '06:16',
+      label: '完整流程演示',
+      note: '自动回放 · 2.5 倍速',
+    },
     accent: '#8FD6B4',
     tags: ['战斗解谜', '传波路线', '跨区机关'],
     links: [
@@ -212,7 +228,30 @@ export const PROJECTS: Project[] = [
         height: 720,
         nature: '实机画面',
       },
+      {
+        file: 'media/quanyuanneigui/01.webp',
+        caption: '企微聊天界面｜实机画面',
+        alt: '游戏内电脑屏幕上的企微聊天窗口，显示开发对接群的对话与附件选项',
+        width: 960,
+        height: 540,
+        nature: '实机画面',
+      },
+      {
+        file: 'media/quanyuanneigui/02.webp',
+        caption: '会议桌交付｜实机画面',
+        alt: '会议室长桌旁，玩家角色站在同事身边，画面下方显示递交通知和同事对话',
+        width: 960,
+        height: 540,
+        nature: '实机画面',
+      },
     ],
+    video: {
+      src: 'media/video/quanyuanneigui.mp4',
+      poster: 'media/quanyuanneigui/cover.webp',
+      duration: '05:43',
+      label: '完整主线演示',
+      note: '完整主线 · 2.5 倍速',
+    },
     accent: '#FF9270',
     tags: ['潜入解谜', '目击质问', '日程编排'],
     links: [
@@ -419,6 +458,13 @@ export const PROJECTS: Project[] = [
         nature: '实机画面',
       },
     ],
+    video: {
+      src: 'media/video/sunset.mp4',
+      poster: 'media/sunset/cover.webp',
+      duration: '02:17',
+      label: '演示视频',
+      note: '演示实录',
+    },
     accent: '#FFC46B',
     tags: ['生活模拟', '跨场景存档', '多 Agent 协作'],
     links: [
@@ -428,7 +474,7 @@ export const PROJECTS: Project[] = [
         label: '下载 Windows 试玩包',
         href: 'https://github.com/a7T7o/Sunset/releases/latest',
       },
-      { kind: 'video', label: '观看演示视频（B 站）', href: 'https://www.bilibili.com/video/BV16Ed1BAEun/' },
+      { kind: 'video', label: '完整演示（B 站）', href: 'https://www.bilibili.com/video/BV16Ed1BAEun/' },
     ],
   },
 ];

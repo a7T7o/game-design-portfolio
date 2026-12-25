@@ -16,6 +16,7 @@ const { project } = Astro.props;
 const next = nextProject(project.slug);
 const cover = project.images[0];
 const gallery = project.images.slice(1);
+const video = project.video;
 
 function linkIcon(kind: string): string {
   if (kind === 'repo') return 'github';
@@ -27,7 +28,7 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
 ---
 
 <Base title={`${project.name}｜作品`} description={description} current="work" motion>
-  <article class="work-page" style={`--proj:${project.accent}`} aria-labelledby="work-title">
+  <article class:list={['work-page', { 'has-video': Boolean(video) }]} style={`--proj:${project.accent}`} aria-labelledby="work-title">
     <header class="work-head">
       <div class="container">
         <nav class="breadcrumb" aria-label="面包屑">
@@ -65,6 +66,38 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
           <figcaption>{cover.caption}</figcaption>
         </figure>
       </div>
+
+      {
+        video && (
+          <div class="container">
+            <section class="work-video-block" id="demo-video" aria-labelledby="video-h" data-reveal>
+              <div class="work-video-head">
+                <h2 id="video-h" class="work-video-title">演示视频</h2>
+                <span class="work-video-meta">{video.label} · {video.note} · {video.duration}</span>
+              </div>
+              <a
+                class="work-video-poster"
+                href={href(video.src)}
+                data-inline-video
+                data-src={href(video.src)}
+                data-poster={href(video.poster)}
+                aria-label={`播放《${project.name}》${video.label}，时长 ${video.duration}`}
+              >
+                <img
+                  src={href(video.poster)}
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="work-video-play" aria-hidden="true"><Icon name="play" size={24} /></span>
+                <span class="work-video-label">点击播放 <span>{video.duration}</span></span>
+              </a>
+            </section>
+          </div>
+        )
+      }
     </header>
 
     <div class="container work-layout">

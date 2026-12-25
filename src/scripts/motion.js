@@ -185,3 +185,244 @@ if (cursor && finePointer && !reduce) {
     });
   }
 }
+
+/* ---------- Homepage project cover carousel ---------- */
+const galleryRoot = document.querySelector('[data-gallery-root]');
+if (galleryRoot && !reduce) {
+  const galleries = Array.from(document.querySelectorAll('.hero-card [data-gallery]')).filter(
+    (gallery) => gallery.querySelectorAll('.hero-card-img').length > 1,
+  );
+
+  if (galleries.length) {
+    const toggle = galleryRoot.querySelector('[data-gallery-toggle]');
+    const toggleLabel = toggle ? toggle.querySelector('[data-gallery-toggle-label]') : null;
+    const perSlide = 4400;
+    let globalPaused = false;
+
+    const states = galleries.map((gallery) => {
+      const card = gallery.closest('.hero-card');
+      return {
+        gallery,
+        card,
+        images: Array.from(gallery.querySelectorAll('.hero-card-img')),
+        dots: Array.from(gallery.querySelectorAll('[data-gallery-dot]')),
+        index: 0,
+        timer: 0,
+        hovered: false,
+        focusWithin: false,
+        inView: true,
+      };
+    });
+
+    const paint = (state, nextIndex) => {
+      const total = state.images.length;
+      state.index = (nextIndex + total) % total;
+      state.images.forEach((img, i) => {
+        const active = i === state.index;
+        img.classList.toggle('is-active', active);
+        img.alt = active ? img.dataset.alt || '' : '';
+        img.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      state.dots.forEach((dot, i) => dot.classList.toggle('is-active', i === state.index));
+    };
+
+    const clear = (state) => {
+      if (state.timer) {
+        window.clearTimeout(state.timer);
+        state.timer = 0;
+      }
+    };
+
+    const schedule = (state, delay = perSlide) => {
+      clear(state);
+      if (
+        globalPaused ||
+        state.hovered ||
+        state.focusWithin ||
+        !state.inView ||
+        document.hidden ||
+        state.images.length < 2
+      ) {
+        return;
+      }
+      state.timer = window.setTimeout(() => {
+        paint(state, state.index + 1);
+        schedule(state);
+      }, delay);
+    };
+
+    states.forEach((state) => {
+      paint(state, 0);
+      schedule(state, perSlide + states.indexOf(state) * 850);
+
+      if (state.card) {
+        state.card.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          state.hovered = true;
+          clear(state);
+        });
+
+        state.card.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          state.hovered = false;
+          schedule(state);
+        });
+
+        state.card.addEventListener('focusin', () => {
+          state.focusWithin = true;
+          clear(state);
+        });
+
+        state.card.addEventListener('focusout', (event) => {
+          if (state.card && event.relatedTarget instanceof Node && state.card.contains(event.relatedTarget)) {
+            return;
+          }
+          state.focusWithin = false;
+          schedule(state);
+        });
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const state = states.find((item) => item.card === entry.target);
+            if (!state) return;
+            if (entry.isIntersecting === state.inView) return;
+            state.inView = entry.isIntersecting;
+            if (state.inView) schedule(state);
+            else clear(state);
+          });
+        },
+        { threshold: 0.05 },
+      );
+      states.forEach((state) => {
+        if (state.card) cardObserver.observe(state.card);
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      states.forEach((state) => {
+        if (document.hidden) clear(state);
+        else schedule(state);
+      });
+    });
+
+    galleryRoot.classList.add('has-gallery');
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        globalPaused = !globalPaused;
+        toggle.setAttribute('aria-pressed', String(globalPaused));
+        toggle.setAttribute('aria-label', globalPaused ? '继续项目封面自动轮播' : '暂停项目封面自动轮播');
+        if (toggleLabel) toggleLabel.textContent = globalPaused ? '继续轮播' : '暂停轮播';
+        states.forEach((state) => {
+          if (globalPaused) clear(state);
+          else schedule(state);
+        });
+      });
+    }
+  }
+}
+
+/* ---------- Video dialog (homepage) ---------- */
+const videoDialog = document.querySelector('[data-video-dialog]');
+if (videoDialog) {
+  const player = videoDialog.querySelector('[data-video-player]');
+  const title = videoDialog.querySelector('[data-video-title]');
+  const meta = videoDialog.querySelector('[data-video-meta]');
+  const fullLink = videoDialog.querySelector('[data-video-full]');
+  const closeButton = videoDialog.querySelector('[data-video-close]');
+  let lastTrigger = null;
+
+  const closeDialog = () => {
+    if (videoDialog.open && typeof videoDialog.close === 'function') {
+      videoDialog.close();
+      return;
+    }
+    videoDialog.removeAttribute('open');
+    cleanupDialog();
+  };
+
+  const cleanupDialog = () => {
+    if (player) {
+      player.pause();
+      player.removeAttribute('src');
+      player.removeAttribute('poster');
+      player.load();
+    }
+    document.documentElement.classList.remove('video-open');
+    const trigger = lastTrigger;
+    lastTrigger = null;
+    if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+  };
+
+  document.querySelectorAll('[data-video-open]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
+      if (!(trigger instanceof HTMLElement) || !player) return;
+      if (
+        event instanceof MouseEvent &&
+        (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      lastTrigger = trigger;
+      if (title) title.textContent = trigger.dataset.videoTitle || '演示视频';
+      if (meta) meta.textContent = trigger.dataset.videoMeta || '';
+      if (fullLink) fullLink.href = trigger.dataset.videoFull || '#work';
+      if (trigger.dataset.videoPoster) player.poster = trigger.dataset.videoPoster;
+      player.src = trigger.dataset.videoSrc || '';
+
+      if (typeof videoDialog.showModal === 'function') {
+        if (!videoDialog.open) videoDialog.showModal();
+      } else {
+        videoDialog.setAttribute('open', '');
+      }
+      document.documentElement.classList.add('video-open');
+      const promise = player.play();
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+    });
+  });
+
+  videoDialog.addEventListener('click', (event) => {
+    if (event.target === videoDialog) closeDialog();
+  });
+
+  videoDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeDialog();
+  });
+
+  videoDialog.addEventListener('close', cleanupDialog);
+
+  if (closeButton) closeButton.addEventListener('click', closeDialog);
+}
+
+/* ---------- Inline project video (work detail) ---------- */
+document.querySelectorAll('[data-inline-video]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    if (!(event instanceof MouseEvent)) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+
+    const video = document.createElement('video');
+    video.className = 'work-video-player';
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    if (link instanceof HTMLElement) {
+      video.poster = link.dataset.poster || '';
+      video.src = link.dataset.src || link.getAttribute('href') || '';
+    }
+    const label = link.getAttribute('aria-label');
+    if (label) video.setAttribute('aria-label', label);
+
+    link.replaceWith(video);
+    video.focus({ preventScroll: true });
+    const promise = video.play();
+    if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+  });
+});

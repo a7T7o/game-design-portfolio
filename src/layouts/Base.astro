@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/noto-serif-sc';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
@@ -9,6 +9,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { SITE } from '../data/site';
 import { canonical, href } from '../utils/url';
+import serifFontUrl from '../assets/fonts/site-serif-sc.woff2?url';
 
 interface Props {
   title?: string;
@@ -32,7 +33,7 @@ const canonicalUrl = canonical(pathname);
 ---
 
 <!doctype html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN" class="no-js" data-base={href('/')}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,6 +42,7 @@ const canonicalUrl = canonical(pathname);
     <meta name="theme-color" content="#0a0b0d" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
+    <link rel="preload" href={serifFontUrl} as="font" type="font/woff2" crossorigin />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="zh_CN" />
@@ -83,5 +85,6 @@ const canonicalUrl = canonical(pathname);
     <SiteFooter />
     <script>import '../scripts/cursor.js';</script>
     {motion && <script>import '../scripts/motion.js';</script>}
+    <script>import '../scripts/prefetch.js';</script>
   </body>
 </html>

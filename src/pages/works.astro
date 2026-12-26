@@ -5,6 +5,7 @@ import ReturnHome from '../components/ReturnHome.astro';
 import VideoDialog from '../components/VideoDialog.astro';
 import { PROJECTS } from '../data/projects';
 import { href } from '../utils/url';
+import { WORK_ENTRY_SIZES, imageSrcSet } from '../utils/images';
 ---
 
 <Base
@@ -38,6 +39,8 @@ import { href } from '../utils/url';
                 <figure class="work-entry-main">
                   <img
                     src={href(p.images[0].file)}
+                    srcset={imageSrcSet(p.images[0].file, p.images[0].width)}
+                    sizes={WORK_ENTRY_SIZES}
                     alt={p.images[0].alt}
                     width={p.images[0].width}
                     height={p.images[0].height}

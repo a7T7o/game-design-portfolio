@@ -1,12 +1,11 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
 const html = document.documentElement;
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- Header state & scroll progress ---------- */
+/* ---------- Header state, scroll progress & subtle cover parallax ---------- */
 const header = document.querySelector('[data-header]');
 const progress = document.querySelector('[data-scroll-progress]');
+const cover = document.querySelector('.work-cover');
+const coverImg = cover ? cover.querySelector('img') : null;
 
 let ticking = false;
 function onScroll() {
@@ -20,6 +19,15 @@ function onScroll() {
       const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
+    if (cover && coverImg && !reduce) {
+      const rect = cover.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (rect.bottom > -120 && rect.top < vh + 120) {
+        const p = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
+        const yPercent = -3 + p * 6;
+        coverImg.style.transform = `translate3d(0, ${yPercent.toFixed(2)}%, 0) scale(1.06)`;
+      }
+    }
     ticking = false;
   });
 }
@@ -29,32 +37,39 @@ onScroll();
 
 if (!reduce) {
   try {
-    gsap.registerPlugin(ScrollTrigger);
     html.classList.add('js-motion');
+    const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-    /* ---------- Hero entrance ---------- */
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    const heroItems = Array.from(document.querySelectorAll('[data-hero-item]'));
-    if (heroItems.length) {
-      tl.to(heroItems, { opacity: 1, y: 0, duration: 0.65, stagger: 0.07 }, 0);
-    }
-    const chars = Array.from(document.querySelectorAll('.hero-name .char'));
-    if (chars.length) {
-      gsap.fromTo(
-        chars,
-        { yPercent: 108, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.06, delay: 0.05, ease: 'power3.out' },
+    /* Hero entrance (Web Animations API — no animation library payload) */
+    document.querySelectorAll('[data-hero-item]').forEach((el, i) => {
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(14px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 650, delay: i * 70, easing: ease, fill: 'both' },
       );
-    }
-    const heroCards = Array.from(document.querySelectorAll('[data-hero-card]'));
-    if (heroCards.length) {
-      tl.fromTo(
-        heroCards,
-        { y: 22, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.72, stagger: 0.07, clearProps: 'transform,opacity' },
-        0.28,
+    });
+
+    document.querySelectorAll('.hero-name .char').forEach((el, i) => {
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(108%)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 850, delay: 50 + i * 60, easing: ease, fill: 'both' },
       );
-    }
+    });
+
+    document.querySelectorAll('[data-hero-card]').forEach((el, i) => {
+      el.animate(
+        [
+          { opacity: 0, transform: 'translateY(22px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ],
+        { duration: 720, delay: 280 + i * 70, easing: ease, fill: 'both' },
+      );
+    });
 
     /* ---------- Scroll reveals ---------- */
     const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
@@ -77,27 +92,7 @@ if (!reduce) {
       }
     }
 
-    /* ---------- Work cover parallax (subtle) ---------- */
-    const cover = document.querySelector('.work-cover');
-    const coverImg = cover ? cover.querySelector('img') : null;
-    if (cover && coverImg) {
-      gsap.fromTo(
-        coverImg,
-        { yPercent: -3, scale: 1.06 },
-        {
-          yPercent: 3,
-          scale: 1.06,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: cover,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        },
-      );
-    }
-
+    if (coverImg) coverImg.style.transform = 'translate3d(0, -3%, 0) scale(1.06)';
     window.__motionReady = true;
   } catch (error) {
     html.classList.remove('js-motion');
@@ -402,6 +397,8 @@ function wireFullscreenButton(button, target) {
 /* ---------- Homepage project cover carousel ---------- */
 const galleryRoot = document.querySelector('[data-gallery-root]');
 if (galleryRoot) {
+  const CARD_SIZES = '(max-width: 767px) calc(100vw - 40px), (max-width: 1100px) 46vw, 330px';
+  const EXPANDED_SIZES = '(max-width: 1400px) calc(100vw - 40px), 1320px';
   const items = Array.from(galleryRoot.querySelectorAll('[data-hero-card]'));
   const states = items
     .map((item) => {
@@ -427,6 +424,7 @@ if (galleryRoot) {
         focusWithin: false,
         inView: true,
         wheelAt: 0,
+        warmed: false,
       };
     })
     .filter(Boolean);
@@ -441,11 +439,44 @@ if (galleryRoot) {
     let globalPaused = false;
     let expandedState = null;
 
+    const ensureImage = (img) => {
+      if (!img || !img.dataset.src) return;
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+      delete img.dataset.srcset;
+    };
+
+    const preloadNeighbors = (state) => {
+      const total = state.images.length;
+      const next = state.images[(state.index + 1) % total];
+      if (next) ensureImage(next);
+    };
+
+    const warmExpanded = (state) => {
+      if (state.warmed) return;
+      state.warmed = true;
+      const img = state.images[state.index];
+      if (!img) return;
+      const pre = new Image();
+      pre.sizes = EXPANDED_SIZES;
+      const set = img.dataset.srcset || img.srcset;
+      if (set) pre.srcset = set;
+      pre.src = img.dataset.src || img.src;
+    };
+
+    const setImageSizes = (state, expanded) => {
+      state.images.forEach((img) => {
+        img.sizes = expanded ? EXPANDED_SIZES : img.dataset.sizesCard || CARD_SIZES;
+      });
+    };
+
     const paint = (state, nextIndex) => {
       const total = state.images.length;
       state.index = (nextIndex + total) % total;
       state.images.forEach((img, i) => {
         const active = i === state.index;
+        if (active) ensureImage(img);
         img.classList.toggle('is-active', active);
         img.alt = active ? img.dataset.alt || '' : '';
         img.setAttribute('aria-hidden', active ? 'false' : 'true');
@@ -455,6 +486,7 @@ if (galleryRoot) {
         dot.classList.toggle('is-active', active);
         dot.setAttribute('aria-pressed', String(active));
       });
+      window.setTimeout(() => preloadNeighbors(state), 260);
     };
 
     const clear = (state) => {
@@ -501,6 +533,8 @@ if (galleryRoot) {
     const setExpandedUI = (state, on) => {
       state.item.classList.toggle('is-expanded', on);
       state.gallery.setAttribute('aria-expanded', String(on));
+      if (on) ensureImage(state.images[state.index]);
+      setImageSizes(state, on);
       if (state.rich) {
         state.rich.hidden = !on;
         if (on) state.rich.removeAttribute('aria-hidden');
@@ -605,6 +639,9 @@ if (galleryRoot) {
         if (event.pointerType !== 'mouse') return;
         state.hovered = true;
         clear(state);
+        window.setTimeout(() => {
+          if (state.hovered) warmExpanded(state);
+        }, 180);
       });
 
       state.card.addEventListener('pointerleave', (event) => {
@@ -661,6 +698,15 @@ if (galleryRoot) {
     });
 
     galleryRoot.classList.add('has-gallery');
+
+    // After first paint, quietly warm each card's next slide so the first rotation never waits.
+    const warmSlides = () => {
+      states.forEach((state) => {
+        if (state.inView) preloadNeighbors(state);
+      });
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(warmSlides, { timeout: 2400 });
+    else window.setTimeout(warmSlides, 1100);
 
     if (toggle) {
       if (reduce) {

@@ -9,3 +9,7 @@ dist/
 发布说明.md
 .DS_Store
 *.log
+
+# local font building source (21MB otf + subset chars)
+.font-work/
+

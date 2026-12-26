@@ -20,6 +20,7 @@ import {
   ARCHIVE_TOTAL_PAGES,
 } from '../data/archive';
 import { href } from '../utils/url';
+import { CARD_IMAGE_SIZES, imageSrcSet } from '../utils/images';
 
 const designGroup = ARCHIVE_GROUPS.find((g) => g.key === 'design')!;
 const analysisGroup = ARCHIVE_GROUPS.find((g) => g.key === 'analysis')!;
@@ -130,7 +131,12 @@ const TOC_ITEMS = [
                     {p.images.map((img, i) => (
                       <img
                         class:list={['hero-card-img', { 'is-active': i === 0 }]}
-                        src={href(img.file)}
+                        src={i === 0 ? href(img.file) : undefined}
+                        data-src={i === 0 ? undefined : href(img.file)}
+                        srcset={i === 0 ? imageSrcSet(img.file, img.width) : undefined}
+                        data-srcset={i === 0 ? undefined : imageSrcSet(img.file, img.width)}
+                        sizes={CARD_IMAGE_SIZES}
+                        data-sizes-card={CARD_IMAGE_SIZES}
                         alt={i === 0 ? img.alt : ''}
                         data-alt={img.alt}
                         width={img.width}

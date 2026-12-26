@@ -2,8 +2,9 @@
    Cursor system · 绿色光轨 + 元素取景框
    - 准星即时跟随，鼠标划过的位置留下渐隐的绿色光带与亮起的小格
    - 悬停到卡片 / 链接 / 按钮时，取景框磁吸到整个元素并带标签
-   - 鼠标移出窗口 / 切走标签页 / 进入视频弹窗、全屏、表单时
-     立即隐藏自绘层并恢复系统原生鼠标，不会把指针困在页面里
+   - 系统原生鼠标始终可见：本层只做背景光效，绝不隐藏 OS 指针，
+     所以无论浏览器/系统是否派发离开事件，鼠标都能正常移出窗口；
+   - 鼠标移出窗口 / 切走标签页 / 进入视频弹窗、全屏、表单时，仅隐藏光效层
    ========================================================= */
 
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -46,12 +47,10 @@ if (finePointer.matches && !reducedMotion.matches) {
     const setNative = (on) => {
       if (nativeMode === on) return;
       nativeMode = on;
-      html.classList.toggle('cursor-native', on);
       if (on) {
         hideCursor();
       } else {
         layer.classList.remove('is-hidden');
-        html.classList.add('has-cursor');
       }
     };
 
@@ -64,7 +63,6 @@ if (finePointer.matches && !reducedMotion.matches) {
       }
       layer.classList.add('is-hidden');
       frame.classList.remove('is-visible');
-      html.classList.remove('has-cursor');
       clearCanvas();
     };
 
@@ -72,7 +70,6 @@ if (finePointer.matches && !reducedMotion.matches) {
       if (nativeMode || isNativeContext()) return;
       visible = true;
       layer.classList.remove('is-hidden');
-      html.classList.add('has-cursor');
     };
 
     const resizeCanvas = () => {

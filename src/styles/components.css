@@ -4911,23 +4911,6 @@ a.contact-card:hover .contact-card-value .icon {
   .cs-layer {
     display: block;
   }
-
-  html.has-cursor,
-  html.has-cursor * {
-    cursor: none !important;
-  }
-
-  html.has-cursor input,
-  html.has-cursor textarea,
-  html.has-cursor select,
-  html.has-cursor [contenteditable='true'] {
-    cursor: auto !important;
-  }
-}
-
-html.cursor-native,
-html.cursor-native * {
-  cursor: auto !important;
 }
 
 .cs-layer.is-hidden {
@@ -4945,14 +4928,22 @@ html.cursor-native * {
 
 .cs-reticle {
   position: fixed;
-  left: -11px;
-  top: -11px;
+  left: -15px;
+  top: -15px;
   z-index: 3;
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   pointer-events: none;
+  background: radial-gradient(circle, rgba(200, 238, 88, 0.2) 0%, rgba(200, 238, 88, 0.06) 45%, transparent 72%);
   transition: opacity 120ms linear;
   will-change: transform;
+}
+
+/* Native OS pointer always stays visible; the reticle is only a soft glow behind it. */
+.cs-reticle i,
+.cs-reticle .cs-dot {
+  display: none;
 }
 
 .cs-layer.is-hidden .cs-reticle {

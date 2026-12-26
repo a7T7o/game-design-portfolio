@@ -4927,6 +4927,7 @@ a.contact-card:hover .contact-card-value .icon {
 }
 
 .cs-reticle {
+  display: none;
   position: fixed;
   left: -15px;
   top: -15px;

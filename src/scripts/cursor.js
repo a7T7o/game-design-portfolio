@@ -1,10 +1,13 @@
 /* =========================================================
-   Cursor system · 绿色光轨 + 元素取景框
-   - 准星即时跟随，鼠标划过的位置留下渐隐的绿色光带与亮起的小格
-   - 悬停到卡片 / 链接 / 按钮时，取景框磁吸到整个元素并带标签
-   - 系统原生鼠标始终可见：本层只做背景光效，绝不隐藏 OS 指针，
+   Cursor system · 绿色路径光带 + 亮格 + 元素取景框
+   - 系统原生鼠标始终可见：本层只做装饰光效，绝不隐藏 OS 指针，
      所以无论浏览器/系统是否派发离开事件，鼠标都能正常移出窗口；
-   - 鼠标移出窗口 / 切走标签页 / 进入视频弹窗、全屏、表单时，仅隐藏光效层
+   - 鼠标划过的位置留下绿色光带和成片亮起的小格，短暂停留后
+     延迟渐隐，区域恢复原来的底色；
+   - 只有移动时才显现：指针停下后，光标周围光晕和轨迹一起淡出，
+     静止时画布保持干净，不会一直有背景亮块；
+   - 悬停卡片 / 链接 / 按钮时，取景框磁吸到元素并带标签；
+   - 鼠标移出窗口 / 切标签页 / 打开弹窗时仅隐藏装饰层。
    ========================================================= */
 
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -20,8 +23,16 @@ if (finePointer.matches && !reducedMotion.matches) {
   if (layer && canvas instanceof HTMLCanvasElement && frame && reticle && label) {
     const html = document.documentElement;
     const ctx = canvas.getContext('2d');
-    const TRAIL_LIFE = 340;
-    const TRAIL_MAX = 26;
+
+    // 光带/亮格寿命：先“停留”一小段，再缓缓淡回原色
+    const TRAIL_LIFE = 1100;
+    const TRAIL_HOLD = 300;
+    const CELL_LIFE = 1250;
+    const CELL_HOLD = 340;
+    const GLOW_LIFE = 260;
+    const TRAIL_MAX = 130;
+    const CELL_SPACING = 36;
+    const CELL_RADIUS = 62;
 
     let px = -200;
     let py = -200;
@@ -29,10 +40,10 @@ if (finePointer.matches && !reducedMotion.matches) {
     let nativeMode = false;
     let scheduled = false;
     let trailRaf = 0;
-    let lastDrawnX = -999;
-    let lastDrawnY = -999;
     let dpr = 1;
     let trail = [];
+    let cells = new Map();
+    let lastMoveAt = 0;
 
     const isNativeContext = () => {
       if (html.classList.contains('video-open')) return true;
@@ -57,6 +68,7 @@ if (finePointer.matches && !reducedMotion.matches) {
     const hideCursor = () => {
       visible = false;
       trail = [];
+      cells.clear();
       if (trailRaf) {
         window.cancelAnimationFrame(trailRaf);
         trailRaf = 0;
@@ -73,114 +85,150 @@ if (finePointer.matches && !reducedMotion.matches) {
     };
 
     const resizeCanvas = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
       canvas.style.width = `${window.innerWidth}px`;
       canvas.style.height = `${window.innerHeight}px`;
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      lastDrawnX = -999;
-      lastDrawnY = -999;
+      trail = [];
+      cells.clear();
+    };
+
+    // 0→1 快速显现，停留 hold 毫秒，再缓慢衰减到 0
+    const presence = (now, t, life, hold) => {
+      const age = now - t;
+      if (age < 0 || age >= life) return 0;
+      if (age < 70) return age / 70;
+      if (age <= hold) return 1;
+      const k = (age - hold) / (life - hold);
+      return Math.pow(1 - k, 1.75);
+    };
+
+    const stampCells = (x, y, now) => {
+      const g0x = Math.floor((x - CELL_RADIUS) / CELL_SPACING);
+      const g1x = Math.ceil((x + CELL_RADIUS) / CELL_SPACING);
+      const g0y = Math.floor((y - CELL_RADIUS) / CELL_SPACING);
+      const g1y = Math.ceil((y + CELL_RADIUS) / CELL_SPACING);
+      const r2 = CELL_RADIUS * CELL_RADIUS;
+      for (let gx = g0x; gx <= g1x; gx += 1) {
+        for (let gy = g0y; gy <= g1y; gy += 1) {
+          const cx = gx * CELL_SPACING;
+          const cy = gy * CELL_SPACING;
+          const d2 = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+          if (d2 > r2) continue;
+          const key = `${gx},${gy}`;
+          // 靠近指针的格子亮得更久一点
+          const bonus = Math.round((1 - d2 / r2) * 170);
+          cells.set(key, { gx, gy, t: now - bonus });
+        }
+      }
     };
 
     const drawTrail = (now) => {
       if (!ctx) return;
-      const cutoff = now - TRAIL_LIFE;
-      while (trail.length && trail[0].t < cutoff) trail.shift();
-
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      if (!visible || nativeMode || !trail.length) return;
+      if (!visible || nativeMode) return;
 
-      const pts = trail;
+      const hasTrail = trail.length > 0;
+      const hasCells = cells.size > 0;
+      const glowLeft = now - lastMoveAt < GLOW_LIFE;
+      if (!hasTrail && !hasCells && !glowLeft) return;
+
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      // 1) Soft light wash + thinner bright core along the recent path
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      for (let i = 1; i < pts.length; i += 1) {
-        const a = pts[i - 1];
-        const b = pts[i];
-        const age = Math.max(0, 1 - (now - b.t) / TRAIL_LIFE);
-        if (age <= 0.01) continue;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        if (Math.abs(dx) + Math.abs(dy) < 0.5) continue;
-
-        ctx.strokeStyle = `rgba(200, 238, 88, ${(0.085 * age).toFixed(4)})`;
-        ctx.lineWidth = 3 + 24 * age;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-
-        ctx.strokeStyle = `rgba(216, 250, 122, ${(0.3 * age * age).toFixed(4)})`;
-        ctx.lineWidth = 0.7 + 3.6 * age;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
-
-      // 2) Lattice cells light up where the pointer has passed, then fade out
-      const spacing = 42;
-      const radius = 96;
-      const r2 = radius * radius;
-      let minX = Infinity;
-      let maxX = -Infinity;
-      let minY = Infinity;
-      let maxY = -Infinity;
-      for (const p of pts) {
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
-      }
-      const gx0 = Math.floor((minX - radius) / spacing) * spacing;
-      const gx1 = Math.ceil((maxX + radius) / spacing) * spacing;
-      const gy0 = Math.floor((minY - radius) / spacing) * spacing;
-      const gy1 = Math.ceil((maxY + radius) / spacing) * spacing;
-
-      for (let gx = gx0; gx <= gx1; gx += spacing) {
-        for (let gy = gy0; gy <= gy1; gy += spacing) {
-          let best = 0;
-          for (let i = 0; i < pts.length; i += 1) {
-            const p = pts[i];
-            const age = 1 - (now - p.t) / TRAIL_LIFE;
-            if (age <= 0.02) continue;
-            const dx = gx - p.x;
-            const dy = gy - p.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 > r2) continue;
-            const fall = 1 - d2 / r2;
-            const v = age * age * fall * fall;
-            if (v > best) best = v;
+      // 1) 成片亮起又消退的格点：划过一片区域时像底色被点亮
+      if (hasCells) {
+        ctx.lineCap = 'butt';
+        for (const [key, cell] of cells) {
+          const v = presence(now, cell.t, CELL_LIFE, CELL_HOLD);
+          if (v <= 0.015) {
+            cells.delete(key);
+            continue;
           }
-          if (best < 0.055) continue;
-          const alpha = Math.min(0.72, best * 0.9);
-          const arm = 2.4 + best * 2.4;
-          ctx.strokeStyle = `rgba(200, 238, 88, ${alpha.toFixed(3)})`;
+          const cx = cell.gx * CELL_SPACING;
+          const cy = cell.gy * CELL_SPACING;
+          const size = 5 + v * 2.5;
+          // 柔和的方形底色
+          ctx.fillStyle = `rgba(200, 238, 88, ${(0.05 * v).toFixed(4)})`;
+          ctx.fillRect(cx - 14, cy - 14, 28, 28);
+          // 小十字亮格
+          ctx.strokeStyle = `rgba(200, 238, 88, ${(0.52 * v).toFixed(4)})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(gx - arm, gy + 0.5);
-          ctx.lineTo(gx + arm, gy + 0.5);
-          ctx.moveTo(gx + 0.5, gy - arm);
-          ctx.lineTo(gx + 0.5, gy + arm);
+          ctx.moveTo(cx - size, cy + 0.5);
+          ctx.lineTo(cx + size, cy + 0.5);
+          ctx.moveTo(cx + 0.5, cy - size);
+          ctx.lineTo(cx + 0.5, cy + size);
           ctx.stroke();
-          if (best > 0.3) {
-            ctx.fillStyle = `rgba(200, 238, 88, ${(best * 0.22).toFixed(3)})`;
-            ctx.fillRect(gx - 1.5, gy - 1.5, 3, 3);
+          if (v > 0.45) {
+            ctx.fillStyle = `rgba(216, 250, 122, ${(0.26 * v).toFixed(4)})`;
+            ctx.fillRect(cx - 1.5, cy - 1.5, 3, 3);
           }
         }
       }
+
+      // 2) 沿鼠标路径的宽光带（外层柔光 + 内层亮芯），延迟渐隐
+      if (hasTrail) {
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (let i = 1; i < trail.length; i += 1) {
+          const a = trail[i - 1];
+          const b = trail[i];
+          if (now - b.t >= TRAIL_LIFE) continue;
+          const v = presence(now, b.t, TRAIL_LIFE, TRAIL_HOLD);
+          if (v <= 0.01) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 0.6) continue;
+
+          ctx.strokeStyle = `rgba(200, 238, 88, ${(0.055 * v).toFixed(4)})`;
+          ctx.lineWidth = 10 + 26 * v;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(216, 250, 122, ${(0.17 * v).toFixed(4)})`;
+          ctx.lineWidth = 1.2 + 4.2 * v;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // 3) 指针当前位置的柔光：停下后很快淡掉，静止时没有背景
+      const idle = now - lastMoveAt;
+      if (idle < GLOW_LIFE) {
+        const e = 1 - idle / GLOW_LIFE;
+        const radius = 44 + 18 * e;
+        const g = ctx.createRadialGradient(px, py, 0, px, py, radius);
+        g.addColorStop(0, `rgba(200, 238, 88, ${(0.16 * e).toFixed(4)})`);
+        g.addColorStop(0.55, `rgba(200, 238, 88, ${(0.06 * e).toFixed(4)})`);
+        g.addColorStop(1, 'rgba(200, 238, 88, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.restore();
     };
 
     const trailTick = (now) => {
       trailRaf = 0;
       if (!visible || nativeMode) return;
+      const cutoff = now - TRAIL_LIFE;
+      while (trail.length && trail[0].t < cutoff) trail.shift();
       drawTrail(now);
-      if (trail.length && now - trail[0].t < TRAIL_LIFE) {
+      const active =
+        trail.length > 0 ||
+        cells.size > 0 ||
+        now - lastMoveAt < GLOW_LIFE;
+      if (active) {
         trailRaf = window.requestAnimationFrame(trailTick);
       } else {
         clearCanvas();
@@ -196,10 +244,21 @@ if (finePointer.matches && !reducedMotion.matches) {
       if (last) {
         const dx = px - last.x;
         const dy = py - last.y;
-        if (dx * dx + dy * dy < 9 && now - last.t < 36) return;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2.5 && now - last.t < 24) return;
+        // 快速移动时在两点之间补齐采样，避免光带断成一段段
+        const steps = Math.min(7, Math.floor(dist / 15));
+        for (let i = 1; i < steps; i += 1) {
+          const f = i / steps;
+          const ix = last.x + dx * f;
+          const iy = last.y + dy * f;
+          trail.push({ x: ix, y: iy, t: now });
+          stampCells(ix, iy, now);
+        }
       }
       trail.push({ x: px, y: py, t: now });
-      if (trail.length > TRAIL_MAX) trail.shift();
+      stampCells(px, py, now);
+      while (trail.length > TRAIL_MAX) trail.shift();
     };
 
     const isVisibleRect = (rect) =>
@@ -356,7 +415,7 @@ if (finePointer.matches && !reducedMotion.matches) {
       if (event.pointerType && event.pointerType !== 'mouse') return;
       px = event.clientX;
       py = event.clientY;
-      // Coordinates at the very edge mean the pointer is leaving the page / over browser chrome.
+      // At the very edge the pointer is leaving the page / over browser chrome.
       if (px <= 0 || py <= 0 || px >= window.innerWidth - 1 || py >= window.innerHeight - 1) {
         hideCursor();
         return;
@@ -367,7 +426,9 @@ if (finePointer.matches && !reducedMotion.matches) {
       }
       if (nativeMode) setNative(false);
       if (!visible) showCursor();
-      pushTrail(performance.now());
+      const now = performance.now();
+      lastMoveAt = now;
+      pushTrail(now);
       startTrail();
       schedule();
     };
@@ -377,7 +438,7 @@ if (finePointer.matches && !reducedMotion.matches) {
     document.addEventListener('pointerup', () => layer.classList.remove('is-down'), { passive: true });
 
     // Leaving the viewport (any edge), switching tabs/windows, or moving onto browser chrome
-    // must always give the OS cursor back.
+    // hides the decorative layer. Native cursor is never hidden, so it can always leave.
     document.documentElement.addEventListener('pointerleave', hideCursor);
     document.documentElement.addEventListener('mouseleave', hideCursor);
     document.addEventListener(
@@ -396,9 +457,12 @@ if (finePointer.matches && !reducedMotion.matches) {
       'scroll',
       () => {
         trail = [];
-        lastDrawnX = -999;
-        lastDrawnY = -999;
-        if (visible) schedule();
+        cells.clear();
+        clearCanvas();
+        if (visible) {
+          startTrail();
+          schedule();
+        }
       },
       { passive: true },
     );

@@ -108,11 +108,20 @@ if (!reduce) {
 }
 
 /* ---------- Speed control helpers ---------- */
-const SPEED_RATES = [1, 1.25, 1.5, 2, 2.5];
+const SPEED_RATES = [0.5, 0.75, 1, 1.5, 2];
+
+function rateNoteText(sourceRate) {
+  return sourceRate === '2.5×'
+    ? '成片已 2.5× 速剪 · 1× 直接播放'
+    : '成片原速 · 1× 直接播放';
+}
 
 function createSpeedRow(sourceRate) {
   const row = document.createElement('div');
   row.className = 'work-video-speed-row video-speed-row';
+
+  const main = document.createElement('div');
+  main.className = 'video-speed-main';
 
   const label = document.createElement('span');
   label.className = 'video-speed-label';
@@ -123,20 +132,21 @@ function createSpeedRow(sourceRate) {
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '播放速度');
 
-  SPEED_RATES.forEach((rate, index) => {
+  SPEED_RATES.forEach((rate) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.rate = String(rate);
-    btn.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+    btn.setAttribute('aria-pressed', rate === 1 ? 'true' : 'false');
     btn.textContent = `${rate}×`;
     group.appendChild(btn);
   });
 
   const note = document.createElement('span');
   note.className = 'video-speed-note';
-  note.textContent = `片源 ${sourceRate || '1×'}`;
+  note.textContent = rateNoteText(sourceRate);
 
-  row.append(label, group, note);
+  main.append(label, group, note);
+  row.append(main);
   return row;
 }
 
@@ -156,6 +166,237 @@ function wireSpeedControl(bar, video) {
   });
   setRate(1);
   return { setRate };
+}
+
+/* ---------- Shared video loading gate / fullscreen ---------- */
+function createVideoLoadingLayer(shell) {
+  const loading = document.createElement('div');
+  loading.className = 'video-loading';
+  loading.dataset.videoLoading = '';
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-live', 'polite');
+  loading.innerHTML =
+    '<div class="video-loading-card"><span class="video-loading-ring" aria-hidden="true"></span>' +
+    '<p class="video-loading-title" data-video-loading-text>正在加载视频…</p>' +
+    '<div class="video-loading-bar" data-video-progress-bar aria-hidden="true"><i data-video-progress></i></div>' +
+    '<span class="video-loading-meta" data-video-progress-text>正在连接视频</span></div>';
+  const buffering = document.createElement('div');
+  buffering.className = 'video-buffering';
+  buffering.dataset.videoBuffering = '';
+  buffering.hidden = true;
+  buffering.innerHTML =
+    '<span class="video-loading-ring is-small" aria-hidden="true"></span><span>缓冲中…</span>';
+  shell.append(loading, buffering);
+  return {
+    loading,
+    loadingText: loading.querySelector('[data-video-loading-text]'),
+    progress: loading.querySelector('[data-video-progress]'),
+    progressText: loading.querySelector('[data-video-progress-text]'),
+    buffering,
+  };
+}
+
+function grabVideoLoadingLayer(dialog) {
+  return {
+    loading: dialog.querySelector('[data-video-loading]'),
+    loadingText: dialog.querySelector('[data-video-loading-text]'),
+    progress: dialog.querySelector('[data-video-progress]'),
+    progressText: dialog.querySelector('[data-video-progress-text]'),
+    buffering: dialog.querySelector('[data-video-buffering]'),
+  };
+}
+
+function createVideoGate(video, shell, layer) {
+  let ready = false;
+  let token = 0;
+  let current = null;
+  let readyTimer = 0;
+
+  const setProgress = (pct) => {
+    if (!layer.progress || !layer.progressText) return;
+    if (pct === null) {
+      layer.progress.style.width = '34%';
+      layer.progress.parentElement?.classList.add('is-indeterminate');
+      layer.progressText.textContent = '正在连接视频…';
+      return;
+    }
+    layer.progress.parentElement?.classList.remove('is-indeterminate');
+    layer.progress.style.width = `${Math.max(4, pct)}%`;
+    layer.progressText.textContent =
+      pct >= 100 ? '已缓冲完成，准备播放' : `已缓冲 ${pct}%`;
+  };
+
+  const computePct = () => {
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return null;
+    let end = 0;
+    for (let i = 0; i < video.buffered.length; i += 1) {
+      end = Math.max(end, video.buffered.end(i));
+    }
+    if (!end) return 0;
+    return Math.min(100, Math.round((end / duration) * 100));
+  };
+
+  const paintProgress = () => {
+    if (!ready) setProgress(computePct());
+  };
+
+  const showLoading = (message = '正在加载视频…') => {
+    if (!layer.loading) return;
+    layer.loading.classList.remove('is-hidden', 'is-error');
+    layer.loading.removeAttribute('hidden');
+    if (layer.loadingText) layer.loadingText.textContent = message;
+    if (layer.progressText) layer.progressText.textContent = '正在连接视频';
+    if (layer.progress) layer.progress.style.width = '8%';
+    layer.progress?.parentElement?.classList.remove('is-indeterminate');
+    if (layer.buffering) layer.buffering.hidden = true;
+    shell.classList.add('is-loading');
+    video.controls = false;
+  };
+
+  const hideLoading = () => {
+    if (!layer.loading) return;
+    layer.loading.classList.add('is-hidden');
+    shell.classList.remove('is-loading');
+    video.controls = true;
+    window.setTimeout(() => {
+      if (ready) layer.loading.setAttribute('hidden', '');
+    }, 200);
+  };
+
+  const fail = () => {
+    ready = false;
+    window.clearTimeout(readyTimer);
+    if (!layer.loading) return;
+    layer.loading.classList.remove('is-hidden');
+    layer.loading.classList.add('is-error');
+    layer.loading.removeAttribute('hidden');
+    if (layer.loadingText) layer.loadingText.textContent = '视频加载失败';
+    if (layer.progressText) layer.progressText.textContent = '点击这里重试';
+    if (layer.buffering) layer.buffering.hidden = true;
+    shell.classList.remove('is-loading');
+    video.controls = false;
+  };
+
+  const load = (src, poster, onReady) => {
+    token += 1;
+    const myToken = token;
+    current = { src, poster, onReady };
+    ready = false;
+    window.clearTimeout(readyTimer);
+    video.pause();
+    if (poster) video.poster = poster;
+    else video.removeAttribute('poster');
+    showLoading();
+    video.removeAttribute('src');
+    video.load();
+    video.preload = 'auto';
+    video.src = src;
+    video.load();
+    if (myToken !== token) return;
+  };
+
+  const retry = () => {
+    if (!current) return;
+    load(current.src, current.poster, current.onReady);
+  };
+
+  video.addEventListener('loadstart', () => {
+    if (!video.getAttribute('src') || ready) return;
+    paintProgress();
+  });
+  video.addEventListener('loadedmetadata', paintProgress);
+  video.addEventListener('durationchange', paintProgress);
+  video.addEventListener('progress', paintProgress);
+  video.addEventListener('canplay', () => {
+    if (ready || !video.getAttribute('src')) return;
+    ready = true;
+    layer.progress?.parentElement?.classList.remove('is-indeterminate');
+    if (layer.progress) layer.progress.style.width = '100%';
+    if (layer.progressText) layer.progressText.textContent = '加载完成';
+    const myToken = token;
+    const cb = current?.onReady;
+    hideLoading();
+    if (cb) cb();
+    readyTimer = window.setTimeout(() => {
+      if (myToken === token && ready) layer.loading?.setAttribute('hidden', '');
+    }, 220);
+  });
+  video.addEventListener('playing', () => {
+    if (layer.buffering) layer.buffering.hidden = true;
+  });
+  video.addEventListener('waiting', () => {
+    if (ready && !video.paused && video.readyState < 3 && layer.buffering) {
+      layer.buffering.hidden = false;
+    }
+  });
+  video.addEventListener('stalled', () => {
+    if (ready && !video.paused && video.readyState < 3 && layer.buffering) {
+      layer.buffering.hidden = false;
+    }
+  });
+  video.addEventListener('error', () => {
+    if (video.getAttribute('src')) fail();
+  });
+  if (layer.loading) {
+    layer.loading.addEventListener('click', (event) => {
+      if (layer.loading.classList.contains('is-error')) {
+        event.stopPropagation();
+        retry();
+      }
+    });
+  }
+
+  const clear = () => {
+    token += 1;
+    ready = false;
+    window.clearTimeout(readyTimer);
+    current = null;
+    if (layer.loading) layer.loading.classList.add('is-hidden');
+    if (layer.buffering) layer.buffering.hidden = true;
+    shell.classList.remove('is-loading');
+  };
+
+  return { load, clear, retry };
+}
+
+function wireFullscreenButton(button, target) {
+  if (!button || !target) return;
+  const getFs = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const video = target.querySelector('video');
+  const sync = () => {
+    const active = getFs() === target || (video && getFs() === video);
+    button.classList.toggle('is-active', Boolean(active));
+    if (button.classList.contains('video-dialog-tool')) {
+      const label = active ? '退出全屏' : '全屏播放';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+    } else {
+      button.textContent = active ? '退出全屏' : '全屏';
+    }
+  };
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (getFs()) {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    const req = target.requestFullscreen || target.webkitRequestFullscreen;
+    if (req) {
+      const result = target.requestFullscreen ? target.requestFullscreen() : target.webkitRequestFullscreen();
+      if (result && typeof result.catch === 'function') {
+        result.catch(() => {
+          if (video && video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        });
+      }
+    } else if (video && video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  });
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  sync();
 }
 
 /* ---------- Homepage project cover carousel ---------- */
@@ -442,13 +683,21 @@ if (galleryRoot) {
 const videoDialog = document.querySelector('[data-video-dialog]');
 if (videoDialog) {
   const player = videoDialog.querySelector('[data-video-player]');
+  const shell = videoDialog.querySelector('[data-video-shell]') || videoDialog.querySelector('.video-dialog-frame');
   const title = videoDialog.querySelector('[data-video-title]');
   const meta = videoDialog.querySelector('[data-video-meta]');
   const fullLink = videoDialog.querySelector('[data-video-full]');
   const closeButton = videoDialog.querySelector('[data-video-close]');
   const speedBar = videoDialog.querySelector('[data-video-speed]');
   const rateNote = videoDialog.querySelector('[data-video-rate-note]');
+  const external = videoDialog.querySelector('[data-video-external]');
+  const externalLabel = videoDialog.querySelector('[data-video-external-label]');
+  const fullscreenButton = videoDialog.querySelector('[data-video-fullscreen]');
   const speed = speedBar && player ? wireSpeedControl(speedBar, player) : null;
+  const loadingLayer = grabVideoLoadingLayer(videoDialog);
+  const gate =
+    player && shell && loadingLayer.loading ? createVideoGate(player, shell, loadingLayer) : null;
+  if (fullscreenButton && shell) wireFullscreenButton(fullscreenButton, shell);
   let lastTrigger = null;
 
   const closeDialog = () => {
@@ -461,10 +710,12 @@ if (videoDialog) {
   };
 
   const cleanupDialog = () => {
+    gate?.clear();
     if (player) {
       player.pause();
       player.removeAttribute('src');
       player.removeAttribute('poster');
+      player.controls = true;
       player.load();
     }
     document.documentElement.classList.remove('video-open');
@@ -484,13 +735,25 @@ if (videoDialog) {
       }
       event.preventDefault();
       lastTrigger = trigger;
+      const sourceRate = trigger.dataset.videoSourceRate || '1×';
       if (title) title.textContent = trigger.dataset.videoTitle || '演示视频';
       if (meta) meta.textContent = trigger.dataset.videoMeta || '';
       if (fullLink) fullLink.href = trigger.dataset.videoFull || '#work';
-      if (rateNote) rateNote.textContent = `片源 ${trigger.dataset.videoSourceRate || '1×'}`;
+      if (rateNote) rateNote.textContent = rateNoteText(sourceRate);
       if (speed) speed.setRate(1);
-      if (trigger.dataset.videoPoster) player.poster = trigger.dataset.videoPoster;
-      player.src = trigger.dataset.videoSrc || '';
+      if (external) {
+        const ext = trigger.dataset.videoExternal || '';
+        if (ext) {
+          external.href = ext;
+          external.hidden = false;
+          if (externalLabel) {
+            externalLabel.textContent = trigger.dataset.videoExternalLabel || '在 B 站观看';
+          }
+        } else {
+          external.hidden = true;
+          external.removeAttribute('href');
+        }
+      }
 
       if (typeof videoDialog.showModal === 'function') {
         if (!videoDialog.open) videoDialog.showModal();
@@ -498,8 +761,17 @@ if (videoDialog) {
         videoDialog.setAttribute('open', '');
       }
       document.documentElement.classList.add('video-open');
-      const promise = player.play();
-      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+
+      const src = trigger.dataset.videoSrc || '';
+      const poster = trigger.dataset.videoPoster || '';
+      if (gate) {
+        gate.load(src, poster, () => {
+          const promise = player.play();
+          if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+        });
+        const queued = player.play();
+        if (queued && typeof queued.catch === 'function') queued.catch(() => {});
+      }
     });
   });
 
@@ -524,31 +796,52 @@ document.querySelectorAll('[data-inline-video]').forEach((link) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
 
-    const video = document.createElement('video');
-    video.className = 'work-video-player';
-    video.controls = true;
-    video.autoplay = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-
-    const sourceRate =
-      link instanceof HTMLElement ? link.dataset.videoSourceRate || '1×' : '1×';
-    if (link instanceof HTMLElement) {
-      video.poster = link.dataset.poster || '';
-      video.src = link.dataset.src || link.getAttribute('href') || '';
-    }
+    const src = link.dataset.src || link.getAttribute('href') || '';
+    const poster = link.dataset.poster || '';
+    const sourceRate = link.dataset.videoSourceRate || '1×';
     const label = link.getAttribute('aria-label');
-    if (label) video.setAttribute('aria-label', label);
 
     const wrap = document.createElement('div');
     wrap.className = 'work-video-wrap';
-    const speedRow = createSpeedRow(sourceRate);
-    wireSpeedControl(speedRow, video);
-    wrap.append(video, speedRow);
 
+    const shell = document.createElement('div');
+    shell.className = 'work-video-shell';
+
+    const video = document.createElement('video');
+    video.className = 'work-video-player';
+    video.controls = false;
+    video.playsInline = true;
+    video.preload = 'none';
+    if (label) video.setAttribute('aria-label', label);
+
+    shell.append(video);
+    const layer = createVideoLoadingLayer(shell);
+    const gate = createVideoGate(video, shell, layer);
+
+    const speedRow = createSpeedRow(sourceRate);
+    const speed = wireSpeedControl(speedRow, video);
+    const fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.className = 'video-fs-inline';
+    fsBtn.dataset.videoFullscreen = 'inline';
+    fsBtn.textContent = '全屏';
+    fsBtn.setAttribute('aria-label', '全屏播放');
+    wireFullscreenButton(fsBtn, shell);
+    speedRow.append(fsBtn);
+
+    const qualityNote = document.createElement('p');
+    qualityNote.className = 'video-quality-note work-video-quality';
+    qualityNote.textContent = 'GitHub 网页版为了加载速度做了压缩，画质低于本地原片。';
+
+    wrap.append(shell, speedRow, qualityNote);
     link.replaceWith(wrap);
-    video.focus({ preventScroll: true });
-    const promise = video.play();
-    if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+
+    gate.load(src, poster, () => {
+      video.focus({ preventScroll: true });
+      const promise = video.play();
+      if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+    });
+    const queued = video.play();
+    if (queued && typeof queued.catch === 'function') queued.catch(() => {});
   });
 });

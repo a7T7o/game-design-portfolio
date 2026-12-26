@@ -76,8 +76,23 @@ const description = `${project.name}｜${project.typeLine}。${project.summary}`
           <div class="container">
             <section class="work-video-block" id="demo-video" aria-labelledby="video-h" data-reveal>
               <div class="work-video-head">
-                <h2 id="video-h" class="work-video-title">演示视频</h2>
-                <span class="work-video-meta">{video.label} · {video.note} · {video.duration}</span>
+                <div class="work-video-heading">
+                  <h2 id="video-h" class="work-video-title">演示视频</h2>
+                  <span class="work-video-meta">{video.label} · {video.note} · {video.duration}</span>
+                </div>
+                {
+                  video.externalUrl && (
+                    <a
+                      class="work-video-ext"
+                      href={video.externalUrl}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {video.externalLabel || '在 B 站观看'}
+                      <Icon name="arrow-up-right" size={14} />
+                    </a>
+                  )
+                }
               </div>
               <a
                 class="work-video-poster"

@@ -1,12 +1,12 @@
 export const SITE = {
   name: '李京涛',
-  latin: 'LI JINGTAO',
+  latin: 'atoli',
   title: '李京涛｜个人主页',
   description:
-    '李京涛的个人主页：四个独立设计与开发的项目、18 份设计文档与游戏拆解、49 款游戏的游玩记录，以及关于游戏设计、交互与 AI 的实验记录。',
+    '李京涛（atoli）的个人主页：四个独立设计与开发的项目、18 份设计文档与游戏拆解，以及按品类整理的游戏经历与交互、AI 实验记录。',
   role: '游戏设计 / 交互 / AI',
   positioning:
-    '做游戏，也做系统、界面和工具。这里收录四个项目、18 份设计文档与游戏拆解，以及一份 49 款游戏的游玩记录。',
+    '这里收录四个独立设计与开发的项目、18 份设计文档与游戏拆解，以及按品类整理的游戏经历。',
   email: '1710105960@qq.com',
   phone: '13762585673',
   phoneLabel: '电话 / 微信',
@@ -22,7 +22,7 @@ export const NAV = [
   { key: 'works', label: '作品', path: '/works/' },
   { key: 'games', label: '游戏经历', path: '/games/' },
   { key: 'archive', label: '设计档案', path: '/archive/' },
-  { key: 'about', label: '关于', path: '/about/' },
+  { key: 'resume', label: '简历', path: '/resume/' },
   { key: 'contact', label: '联系', path: '/contact/' },
 ] as const;
 

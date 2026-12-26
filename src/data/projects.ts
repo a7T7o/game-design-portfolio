@@ -30,8 +30,11 @@ export type ProjectVideo = {
   duration: string;
   label: string;
   note: string;
-  /** 片源本身的倍速：1× 或 2.5× */
+  /** 成片本身的倍速：1× 或 2.5× */
   sourceRate: '1×' | '2.5×';
+  /** 外部视频页（例如 B 站） */
+  externalUrl?: string;
+  externalLabel?: string;
 };
 
 export type Project = {
@@ -145,7 +148,7 @@ export const PROJECTS: Project[] = [
       poster: 'media/xunshengzhe/01.webp',
       duration: '06:16',
       label: '完整流程演示',
-      note: '自动回放 · 2.5 倍速',
+      note: '成片 2.5× 速剪',
       sourceRate: '2.5×',
     },
     accent: '#8FD6B4',
@@ -256,7 +259,7 @@ export const PROJECTS: Project[] = [
       poster: 'media/quanyuanneigui/cover.webp',
       duration: '05:43',
       label: '完整主线演示',
-      note: '完整主线 · 2.5 倍速',
+      note: '成片 2.5× 速剪',
       sourceRate: '2.5×',
     },
     accent: '#FF9270',
@@ -472,8 +475,10 @@ export const PROJECTS: Project[] = [
       poster: 'media/sunset/cover.webp',
       duration: '02:17',
       label: '演示视频',
-      note: '演示实录',
+      note: '成片原速',
       sourceRate: '1×',
+      externalUrl: 'https://www.bilibili.com/video/BV16Ed1BAEun/',
+      externalLabel: '在 B 站观看',
     },
     accent: '#FFC46B',
     tags: ['生活模拟', '跨场景存档', '多 Agent 协作'],

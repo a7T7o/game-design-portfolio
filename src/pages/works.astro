@@ -95,6 +95,8 @@ import { href } from '../utils/url';
                       data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
                       data-video-full={href(`/work/${p.slug}/#demo-video`)}
                       data-video-source-rate={p.video.sourceRate}
+                      data-video-external={p.video.externalUrl}
+                      data-video-external-label={p.video.externalLabel}
                       aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
                     >
                       <Icon name="play" size={12} />

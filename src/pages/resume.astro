@@ -1,19 +1,177 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ReturnHome from '../components/ReturnHome.astro';
+import { SITE } from '../data/site';
+import {
+  INTERNSHIP,
+  EDUCATION,
+  SKILLS,
+} from '../data/resume';
+import {
+  GAME_GENRE_COUNT,
+  GAME_READINGS,
+  GAME_TOTAL_HOURS,
+  GAME_TOTAL_TITLES,
+} from '../data/games';
 import { href } from '../utils/url';
+
+const totalGameHours = GAME_TOTAL_HOURS.toLocaleString('en-US');
 ---
 
-<Base title="关于" description="这一页已经移到「关于」。" noindex motion={false}>
-  <div class="container nf">
-    <p class="nf-code">→</p>
-    <h1>这一页已经移到「关于」。</h1>
-    <p class="nf-text">如果你没有被自动跳转，可以点下面的按钮过去。</p>
-    <div class="nf-links">
-      <a class="btn btn-primary" href={href('/about/')}>前往关于 <Icon name="arrow-right" size={17} /></a>
+<Base
+  title="简历"
+  description="李京涛的简历：腾讯光子工作室群实习经历、能力与工具、游戏经历、教育背景与联系方式。"
+  current="resume"
+  motion
+>
+  <div class="container page-head about-head">
+    <div class="page-topline">
+      <p class="kicker"><span class="kicker-num">Resume</span> {SITE.latin}</p>
+      <ReturnHome />
+    </div>
+    <h1 class="page-title">简历</h1>
+    <div class="about-head-row">
+      <p class="page-sub">
+        计算机科学与技术专业在读。做过四个独立游戏项目，参与过 AI 原生 RPG 的 NPC 系统与界面设计，也写下 18 份设计文档与游戏拆解。这里记录经历、常用的工具，以及一份游戏经历档案。
+      </p>
+      <a class="btn btn-ghost btn-sm" href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
+        履历 PDF <Icon name="download" size={15} />
+      </a>
     </div>
   </div>
-  <script define:vars={{ target: href('/about/') }}>
-    window.setTimeout(() => location.replace(target), 60);
+
+  <div class="container about-layout">
+    <nav class="side-nav" aria-label="页面目录">
+      <a href="#internship">经历</a>
+      <a href="#skills">能力与工具</a>
+      <a href="#games">游戏经历</a>
+      <a href="#education">教育</a>
+      <a href="#contact">联系</a>
+    </nav>
+
+    <div class="resume-main">
+      <section class="resume-block" id="internship" aria-labelledby="resume-internship-h">
+        <h2 id="resume-internship-h">经历</h2>
+        <div class="resume-role-line">
+          <span>{INTERNSHIP.company} · {INTERNSHIP.role}</span>
+          <span class="period">{INTERNSHIP.period}</span>
+        </div>
+        <p class="resume-overview">{INTERNSHIP.overview}</p>
+        {
+          INTERNSHIP.groups.map((g) => (
+            <div class="resume-group">
+              <h3>{g.title}</h3>
+              <ul class="resume-points">
+                {g.points.map((pt) => <li>{pt.text}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="resume-block" id="skills" aria-labelledby="resume-skills-h">
+        <h2 id="resume-skills-h">能力与工具</h2>
+        {
+          SKILLS.map((g) => (
+            <div class="skill-block">
+              <h3>{g.title}</h3>
+              <ul class="resume-points">
+                {g.points.map((pt) => <li>{pt}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </section>
+
+      <section class="resume-block" id="games" aria-labelledby="resume-games-h">
+        <h2 id="resume-games-h">游戏经历</h2>
+        <div class="about-games-summary">
+          <p>
+            完整目录已整理为独立页面：<strong>{GAME_GENRE_COUNT} 个品类，约 {totalGameHours} 小时有记录游玩，详细记录了 {GAME_TOTAL_TITLES} 款，实际玩过的更多</strong>。这里保留我在游戏里反复做的四件事，完整的时长、段位、完成度和关联作品放在游戏经历页。
+          </p>
+        </div>
+        <div class="about-games-list">
+          {
+            GAME_READINGS.map((r) => (
+              <article class="about-games-item">
+                <h3>{r.no} · {r.title}</h3>
+                <p>{r.text}</p>
+              </article>
+            ))
+          }
+        </div>
+        <div class="about-games-cta">
+          <a class="btn btn-ghost btn-sm" href={href('/games/')}>
+            查看完整游戏经历 <Icon name="arrow-up-right" size={15} />
+          </a>
+        </div>
+      </section>
+
+      <section class="resume-block" id="education" aria-labelledby="resume-edu-h">
+        <h2 id="resume-edu-h">教育</h2>
+        <div class="edu-card">
+          <span class="edu-school">{EDUCATION.school}</span>
+          <span class="edu-period">{EDUCATION.period}</span>
+          <span class="edu-meta">{EDUCATION.major} · {EDUCATION.degree}</span>
+          <p class="edu-courses"><strong>主修课程：</strong>{EDUCATION.courses}</p>
+          <ul class="honor-list">
+            {EDUCATION.honors.map((h) => <li>{h}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section class="resume-block" id="contact" aria-labelledby="resume-contact-h">
+        <h2 id="resume-contact-h">联系</h2>
+        <dl class="contact-dl">
+          <div>
+            <dt>邮箱</dt>
+            <dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
+          </div>
+          <div>
+            <dt>{SITE.phoneLabel}</dt>
+            <dd><a href={`tel:${SITE.phone}`}>{SITE.phone}</a></dd>
+          </div>
+          <div>
+            <dt>GitHub</dt>
+            <dd>
+              <a href={SITE.github} target="_blank" rel="noopener">
+                <Icon name="github" size={16} /> {SITE.githubLabel}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>履历 PDF</dt>
+            <dd>
+              <a href={href(SITE.resumePdf)} download={SITE.resumeFileName}>
+                下载 PDF <Icon name="download" size={15} />
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.side-nav a'));
+    const blocks = links
+      .map((a) => document.querySelector<HTMLElement>(a.getAttribute('href') ?? ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if ('IntersectionObserver' in window && blocks.length) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              links.forEach((a) =>
+                a.classList.toggle('is-current', a.getAttribute('href') === `#${entry.target.id}`),
+              );
+            }
+          });
+        },
+        { rootMargin: '-20% 0px -65% 0px', threshold: 0 },
+      );
+      blocks.forEach((b) => io.observe(b));
+    }
   </script>
 </Base>

@@ -22,7 +22,7 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
 
 <Base
   title="游戏经历"
-  description={`李京涛的游戏经历：${GAME_GENRE_COUNT} 个品类、${GAME_TOTAL_TITLES} 款游戏、约 ${totalHours} 小时有记录游玩，记录每款游戏的时长、段位、完成度与关联作品。`}
+  description={`李京涛的游戏经历：按 ${GAME_GENRE_COUNT} 个品类整理，详细记录了 ${GAME_TOTAL_TITLES} 款游戏，实际玩过的更多，约 ${totalHours} 小时有记录游玩。`}
   current="games"
   motion
 >
@@ -39,8 +39,8 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
             </h1>
           </div>
           <p class="gp-hero-lead">
-            不是一张只列名字的通关清单。这里保留了<strong>玩到哪、玩多久、卡在什么系统里</strong>：{GAME_GENRE_COUNT}
-            个品类、{GAME_TOTAL_TITLES} 款游戏，约 {totalHours} 小时有记录的游玩。
+            这里记的不是通关名单，而是我在游戏里实际待过的位置：<strong>玩到哪、玩了多久、卡在什么系统上</strong>。按 {GAME_GENRE_COUNT}
+            个品类整理，详细记录了 {GAME_TOTAL_TITLES} 款，实际玩过的更多。
           </p>
         </div>
 
@@ -50,10 +50,6 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
             <div class="gp-stat-label">有记录的游玩时长</div>
           </div>
           <div class="gp-stat">
-            <div class="gp-stat-num">{GAME_TOTAL_TITLES}<em>款</em></div>
-            <div class="gp-stat-label">游戏 / 系列</div>
-          </div>
-          <div class="gp-stat">
             <div class="gp-stat-num">{GAME_GENRE_COUNT}<em>个品类</em></div>
             <div class="gp-stat-label">从自走棋到叙事单机</div>
           </div>
@@ -61,7 +57,12 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
             <div class="gp-stat-num">{GAME_DEEP_GAMES.length}<em>款 1000h+</em></div>
             <div class="gp-stat-label">{deepLabel}</div>
           </div>
+          <div class="gp-stat">
+            <div class="gp-stat-num">{GAME_READINGS.length}<em>条线索</em></div>
+            <div class="gp-stat-label">长期玩法线索</div>
+          </div>
         </div>
+        <p class="gp-record-note">详细记录 {GAME_TOTAL_TITLES} 款，实际玩过的更多。</p>
       </div>
     </section>
 
@@ -69,11 +70,11 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
       <div class="container">
         <div class="gp-section-head">
           <div>
-            <p class="gp-section-kicker">Reading Pathways / 四条阅读线索</p>
-            <h2 id="readings-title">比起“玩过”，时间花在哪里更像我</h2>
+            <p class="gp-section-kicker">Reading Notes / 四条线索</p>
+            <h2 id="readings-title">我在游戏里反复做的四件事</h2>
           </div>
           <p class="gp-section-note">
-            下面四条不是给每款游戏写评价，而是把这份清单里反复出现的玩家行为抽出来：长期跟系统、在多人里组织和指挥、回头验证叙事分支、在模拟经营里找规则。
+            这四条不是给每款游戏打分，而是从记录里抽出来的长期行为：跟一套系统玩很久、在多人里组织和指挥、回头验证叙事分支、在模拟经营和开放世界里看规则。
           </p>
         </div>
 
@@ -101,8 +102,8 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
             <h2 id="catalog-title">全部游戏经历</h2>
           </div>
           <p>
-            按品类归档，共 {GAME_GENRE_COUNT} 个分类、{GAME_TOTAL_TITLES}
-            款游戏。时长只统计有明确记录的部分；段位、进度、二周目、联机方式和消费记录按原话保留。
+            按品类归档，共 {GAME_GENRE_COUNT} 个品类，详细记录了 {GAME_TOTAL_TITLES}
+            款游戏，实际玩过的更多。时长只统计有明确记录的部分；段位、进度、二周目、联机方式按原话保留。
           </p>
         </div>
 
@@ -125,9 +126,24 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
           </aside>
 
           <div class="gp-genre-list">
+            <div class="gp-filter-bar" role="group" aria-label="按品类筛选">
+              <button type="button" class="gp-filter-btn is-active" data-genre-filter="all" aria-pressed="true">
+                全部<em>{GAME_GENRES.length}</em>
+              </button>
+              {
+                GAME_GENRES.map((g) => (
+                  <button type="button" class="gp-filter-btn" data-genre-filter={g.id} aria-pressed="false">
+                    <i>{g.no}</i>
+                    {g.name}
+                    <em>{countOf(g)}</em>
+                  </button>
+                ))
+              }
+            </div>
+
             {
               GAME_GENRES.map((genre) => (
-                <section class="gp-genre-section" id={genre.id}>
+                <section class="gp-genre-section" id={genre.id} data-genre-section={genre.id}>
                   <header class="gp-genre-head">
                     <span class="gp-genre-num">{genre.no}</span>
                     <h2>{genre.name}</h2>
@@ -204,26 +220,76 @@ const hourWidth = (hours?: number) => `${Math.min(100, (hours ?? 0) / 20).toFixe
   </div>
 
   <script>
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav a'));
-    const sections = links
-      .map((a) => document.querySelector<HTMLElement>(a.getAttribute('href') ?? ''))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gp-genre-nav a'));
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-genre-filter]'));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-genre-section]'));
+    let activeFilter = 'all';
 
-    if ('IntersectionObserver' in window && sections.length) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              links.forEach((a) =>
-                a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`),
-              );
-            }
-          });
-        },
-        { rootMargin: '-18% 0px -72% 0px', threshold: 0 },
+    const setNavActive = (id: string) => {
+      navLinks.forEach((a) =>
+        a.classList.toggle('is-active', a.getAttribute('href') === `#${id}`),
       );
-      sections.forEach((s) => io.observe(s));
-      links[0]?.classList.add('is-active');
-    }
+    };
+
+    const updateFromScroll = () => {
+      if (activeFilter !== 'all') return;
+      const marker = window.scrollY + window.innerHeight * 0.28;
+      let current = sections[0]?.id ?? '';
+      sections.forEach((section) => {
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) current = section.id;
+      });
+      setNavActive(current);
+    };
+
+    const setFilter = (id: string) => {
+      activeFilter = id;
+      filterButtons.forEach((btn) => {
+        const on = btn.dataset.genreFilter === id;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      sections.forEach((section) => {
+        section.hidden = id !== 'all' && section.id !== id;
+      });
+      if (id === 'all') updateFromScroll();
+      else setNavActive(id);
+    };
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.genreFilter || 'all'));
+    });
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const id = (link.getAttribute('href') || '').replace('#', '');
+        if (!id) return;
+        if (activeFilter === 'all') {
+          setNavActive(id);
+          return;
+        }
+        event.preventDefault();
+        setFilter(id);
+        window.requestAnimationFrame(() => {
+          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    });
+
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          ticking = false;
+          updateFromScroll();
+        });
+      },
+      { passive: true },
+    );
+    window.addEventListener('resize', updateFromScroll, { passive: true });
+    updateFromScroll();
   </script>
 </Base>

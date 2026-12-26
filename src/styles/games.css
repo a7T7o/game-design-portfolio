@@ -984,3 +984,138 @@
     border-top: 0;
   }
 }
+
+/* v5 · 游戏页品类索引缩窄、正面筛选条、记录口径说明 */
+.gp-record-note,
+.home-games-record-note {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+
+.games-page .gp-genre-section[hidden] {
+  display: none !important;
+}
+
+.games-page .gp-genre-list {
+  min-width: 0;
+}
+
+.games-page .gp-filter-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 12;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  margin: -8px 0 24px;
+  padding: 10px 2px 13px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.games-page .gp-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.games-page .gp-filter-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+
+.games-page .gp-filter-btn i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-3);
+}
+
+.games-page .gp-filter-btn em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-3);
+  opacity: 0.78;
+}
+
+.games-page .gp-filter-btn:hover {
+  color: var(--ink);
+  border-color: rgba(241, 239, 233, 0.3);
+}
+
+.games-page .gp-filter-btn.is-active {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.games-page .gp-filter-btn.is-active i,
+.games-page .gp-filter-btn.is-active em {
+  color: var(--accent-ink);
+  opacity: 0.7;
+}
+
+.games-page .gp-genre-num {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+@media (min-width: 901px) {
+  .games-page .gp-catalog-layout {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 40px);
+  }
+
+  .games-page .gp-genre-nav a {
+    padding: 9px 0 9px 12px;
+    font-size: 12.5px;
+  }
+
+  .games-page .gp-genre-nav a i,
+  .games-page .gp-genre-nav a em {
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 900px) {
+  .games-page .gp-filter-bar {
+    top: 55px;
+    margin-inline: -2px;
+  }
+
+  .games-page .gp-genre-nav {
+    display: none;
+  }
+
+  .games-page .gp-catalog-layout {
+    gap: 0;
+  }
+
+  .games-page .gp-genre-list .gp-filter-bar {
+    margin-top: 0;
+  }
+}

@@ -51,7 +51,7 @@ const TOC_ITEMS = [
   { id: 'work', num: '01', label: '精选项目' },
   { id: 'games', num: '02', label: '游戏经历' },
   { id: 'archive', num: '03', label: '设计档案' },
-  { id: 'about', num: '04', label: '关于' },
+  { id: 'resume', num: '04', label: '简历' },
   { id: 'contact', num: '05', label: '联系' },
 ];
 ---
@@ -79,7 +79,7 @@ const TOC_ITEMS = [
 
       <div class="hero-side">
         <p class="hero-positioning" data-hero-item>{SITE.positioning}</p>
-        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_TOTAL_TITLES} 款游戏 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
+        <p class="hero-note" data-hero-item>独立设计与开发 · 4 个项目 · {GAME_GENRE_COUNT} 个游戏品类 · {ARCHIVE_TOTAL} 份文档 · {ARCHIVE_TOTAL_PAGES} 页</p>
       </div>
     </div>
   </section>
@@ -206,6 +206,8 @@ const TOC_ITEMS = [
                         data-video-meta={`${p.video.label} · ${p.video.note} · ${p.video.duration}`}
                         data-video-full={href(`/work/${p.slug}/#demo-video`)}
                         data-video-source-rate={p.video.sourceRate}
+                        data-video-external={p.video.externalUrl}
+                        data-video-external-label={p.video.externalLabel}
                         aria-label={`观看《${p.name}》演示视频，时长 ${p.video.duration}`}
                       >
                         <Icon name="play" size={11} />
@@ -288,7 +290,7 @@ const TOC_ITEMS = [
         <div class="section-head-row">
           <h2 id="home-games-h" class="display">游戏经历</h2>
           <p class="section-desc">
-            {GAME_GENRE_COUNT} 个品类、{GAME_TOTAL_TITLES} 款游戏、约 {totalGameHours} 小时有记录游玩。完整目录单独成页，记录每款游戏的时长、段位、完成度，以及它们和项目、拆解之间的关系。
+            {GAME_GENRE_COUNT} 个品类，约 {totalGameHours} 小时有记录游玩。下面按品类和四条长期线索整理；完整目录单独成页，详细记录了 {GAME_TOTAL_TITLES} 款游戏，实际玩过的更多，记录里有时长、段位和完成度。
           </p>
         </div>
       </header>
@@ -299,10 +301,6 @@ const TOC_ITEMS = [
           <div class="home-games-stat-label">有记录的游玩时长</div>
         </div>
         <div>
-          <div class="home-games-stat-num">{GAME_TOTAL_TITLES}<em>款</em></div>
-          <div class="home-games-stat-label">游戏 / 系列</div>
-        </div>
-        <div>
           <div class="home-games-stat-num">{GAME_GENRE_COUNT}<em>个品类</em></div>
           <div class="home-games-stat-label">从自走棋到叙事单机</div>
         </div>
@@ -310,7 +308,12 @@ const TOC_ITEMS = [
           <div class="home-games-stat-num">{GAME_DEEP_GAMES.length}<em>款 1000h+</em></div>
           <div class="home-games-stat-label">长期持续游玩</div>
         </div>
+        <div>
+          <div class="home-games-stat-num">{GAME_READINGS.length}<em>条线索</em></div>
+          <div class="home-games-stat-label">长期关注的设计问题</div>
+        </div>
       </div>
+      <p class="home-games-record-note">详细记录 {GAME_TOTAL_TITLES} 款，实际玩过的更多。</p>
 
       <div class="home-games-lines" data-reveal>
         {
@@ -378,12 +381,12 @@ const TOC_ITEMS = [
     </div>
   </section>
 
-  <section class="section about-preview" id="about" aria-labelledby="about-h">
+  <section class="section about-preview" id="resume" aria-labelledby="resume-h">
     <div class="container">
       <header class="section-head" data-reveal>
-        <p class="kicker"><span class="kicker-num">04</span> About</p>
+        <p class="kicker"><span class="kicker-num">04</span> Resume</p>
         <div class="section-head-row">
-          <h2 id="about-h" class="display">关于</h2>
+          <h2 id="resume-h" class="display">简历</h2>
           <p class="section-desc">
             计算机科学与技术专业在读。习惯把一个想法拆成规则、状态和界面，再做成能跑起来、能点开玩的原型。
           </p>
@@ -395,8 +398,8 @@ const TOC_ITEMS = [
           <p class="about-statement">
             我关心的是一个玩法怎样从想法变成<em>能玩的东西</em>：规则、状态、界面，再到可验证的原型。这个站点把项目、设计文档和游戏拆解放在一起。
           </p>
-          <a class="btn btn-ghost" href={href('/about/')}>
-            更多关于我 <Icon name="arrow-right" size={16} />
+          <a class="btn btn-ghost" href={href('/resume/')}>
+            查看简历 <Icon name="arrow-right" size={16} />
           </a>
         </div>
 
@@ -425,8 +428,8 @@ const TOC_ITEMS = [
           <div class="fact-row">
             <span class="fr-label">游戏</span>
             <p>
-              {GAME_GENRE_COUNT} 个品类 · {GAME_TOTAL_TITLES} 款游戏 · 约 {totalGameHours} 小时有记录游玩
-              <em>4 条长期线索，完整目录见游戏经历</em>
+              {GAME_GENRE_COUNT} 个品类 · 约 {totalGameHours} 小时有记录游玩
+              <em>{GAME_READINGS.length} 条长期线索，完整目录见游戏经历</em>
             </p>
           </div>
         </div>
@@ -445,7 +448,7 @@ const TOC_ITEMS = [
       </div>
 
       <div class="about-more">
-        <a class="arrow-link" href={href('/about/#internship')}>
+        <a class="arrow-link" href={href('/resume/#internship')}>
           完整经历 <Icon name="arrow-right" size={15} />
         </a>
         <a class="arrow-link" href={href('/games/')}>
